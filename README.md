@@ -40,7 +40,7 @@ den Offline-Betrieb als auch den dauerhaften Speicher.
 
 ## Nach jeder Änderung an der App
 
-In `sw.js` die Zeile `const VERSION = 'v4.1';` hochzählen, zum Beispiel auf `'v4.2'`.
+In `sw.js` die Zeile `const VERSION = 'v4.2';` hochzählen, zum Beispiel auf `'v4.3'`.
 
 Ohne das behalten die iPads durch den Offline-Speicher dauerhaft die alte Fassung.
 Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.

@@ -9,7 +9,7 @@
    VERSION unten hochzählen (z. B. 'v4.1'). Nur dann holen sich
    die iPads der Schülerinnen und Schüler die neue Fassung.
    ============================================================ */
-const VERSION = 'v4.1';
+const VERSION = 'v4.2';
 const CACHE = 'ipadfs-' + VERSION;
 
 const ASSETS = [

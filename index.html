@@ -193,6 +193,26 @@ body{
 
 /* ---- iPad-Simulator: Rahmen + Auftragszeile ---- */
 .sim{border:3px solid #B9C7D6;border-radius:22px;background:#fff;overflow:hidden;position:relative;user-select:none;-webkit-user-select:none}
+/* ---- Tipp-Knopf und Zeige-Pfeil ---- */
+.tippzeile{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
+.tippbtn{
+  border:none;border-radius:9px;padding:7px 13px;font-family:inherit;font-size:14px;font-weight:700;
+  background:#fff;color:var(--orange);cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.13);flex:0 0 auto;
+}
+.tippbtn:disabled{background:rgba(255,255,255,.5);color:#9A8272;cursor:default;box-shadow:none}
+.tipptext{font-size:14px;font-weight:400;color:#5A2D0C;line-height:1.35;flex:1 1 190px}
+.tippzahl{font-size:13px;font-weight:400;color:#8A6A52;flex:0 0 auto;margin-left:auto}
+.zeiger{position:fixed;z-index:60;pointer-events:none;font-size:32px;line-height:1;
+  filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+.zeiger.re{animation:zeigerre .7s ease-in-out infinite alternate}
+.zeiger.li{animation:zeigerli .7s ease-in-out infinite alternate}
+.zeiger.ob{animation:zeigerob .7s ease-in-out infinite alternate}
+@keyframes zeigerre{from{transform:translateX(-10px)}to{transform:translateX(0)}}
+@keyframes zeigerli{from{transform:translateX(10px)}to{transform:translateX(0)}}
+@keyframes zeigerob{from{transform:translateY(-10px)}to{transform:translateY(0)}}
+.zeigerring{position:fixed;z-index:59;pointer-events:none;border:3px solid var(--orange);
+  border-radius:12px;box-shadow:0 0 0 4px rgba(197,90,17,.18);animation:zeigerpuls .9s ease-in-out infinite alternate}
+@keyframes zeigerpuls{from{opacity:.5}to{opacity:1}}
 .mission{background:var(--lightorange);padding:11px 14px;font-size:15px;font-weight:600;color:#5A2D0C;line-height:1.4}
 .mission.ok{background:var(--okbg);color:#1D5A2E}
 .mission.no{background:var(--badbg);color:#7C2418}
@@ -382,7 +402,7 @@ body{
 const KEY = 'mtipad_v1';
 const PLATTFORM = 'IServ';   // Name der Schulplattform, hier zentral anpassbar
 
-function freshState(){ return { v:2, view:'hub', st:'s1', md:null, name:'', m:{} }; }
+function freshState(){ return { v:2, view:'hub', st:'s1', md:null, name:'', m:{}, pruef:null, meister:{ best:0 } }; }
 let S = freshState();
 try {
   const raw = localStorage.getItem(KEY);
@@ -412,10 +432,14 @@ const STATIONS = [
     { id:'einst', type:'setsim', e:'⚙️', t:'Einstellungs-Training', sub:'Helligkeit, Töne, WLAN, iPad-Name',
       intro:'Das sind Übungs-Einstellungen in deiner App. Hier kann nichts kaputtgehen. Mach danach alles genauso am echten iPad!',
       missions:[
-        { t:'Stelle die Helligkeit auf ungefähr 70%.', hint:'Tippe auf "Anzeige und Helligkeit".' },
-        { t:'Stelle die Lautstärke auf die Mitte.', hint:'Tippe auf "Töne".' },
-        { t:'Prüfe das WLAN: Tippe auf das verbundene Netz "Schulnetz".', hint:'Tippe auf "WLAN".' },
-        { t:'Finde den Namen dieses iPads. Tippe die Namens-Zeile an.', hint:'Der Weg: Allgemein, dann Info.' }
+        { t:'Stelle die Helligkeit auf ungefähr 70%.', hint:'Tippe auf "Anzeige und Helligkeit".',
+          ziel:['.setslider input', "ssGo('anzeige')"] },
+        { t:'Stelle die Lautstärke auf die Mitte.', hint:'Tippe auf "Töne".',
+          ziel:['.setslider input', "ssGo('toene')"] },
+        { t:'Prüfe das WLAN: Tippe auf das verbundene Netz "Schulnetz".', hint:'Tippe auf "WLAN".',
+          ziel:['ssWlanTap()', "ssGo('wlan')"] },
+        { t:'Finde den Namen dieses iPads. Tippe die Namens-Zeile an.', hint:'Der Weg: Allgemein, dann Info.',
+          ziel:['ssNameTap()', "ssGo('info')", "ssGo('allg')"] }
       ] },
     { id:'kontroll', type:'ccsim', e:'🎛️', t:'Kontrollzentrum-Training', sub:'Das Schnell-Menü im Griff',
       intro:'Das Kontrollzentrum ist das Schnell-Menü deines iPads: Helligkeit und Ton blitzschnell ändern, ohne die Einstellungen zu öffnen.',
@@ -428,10 +452,14 @@ const STATIONS = [
     { id:'hilfen', profi:true, type:'setsim', variant:'hilfen', e:'⭐', t:'Profi: Einstellungs-Insider', sub:'Bedienungshilfen entdecken',
       intro:'Freiwillige Profi-Mission: Dein iPad kann sich an dich anpassen. Finde die versteckten Helfer!',
       missions:[
-        { t:'Finde die Bedienungshilfen in den Einstellungen.', hint:'Einfach in der Liste suchen und antippen.' },
-        { t:'Stelle den Text größer: mindestens 130%.', hint:'Anzeige und Textgröße, dann den Regler ziehen.' },
-        { t:'Schalte "Auswahl sprechen" ein: Dein iPad liest dir dann markierten Text vor.', hint:'Zurück, dann "Gesprochene Inhalte".' },
-        { t:'Stelle den Text wieder auf genau 100%.', hint:'Nochmal zu "Anzeige und Textgröße".' }
+        { t:'Finde die Bedienungshilfen in den Einstellungen.', hint:'Einfach in der Liste suchen und antippen.',
+          ziel:["ssGo('bh')"] },
+        { t:'Stelle den Text größer: mindestens 130%.', hint:'Anzeige und Textgröße, dann den Regler ziehen.',
+          ziel:['.setslider input', "ssGo('bhtext')", "ssGo('bh')"] },
+        { t:'Schalte "Auswahl sprechen" ein: Dein iPad liest dir dann markierten Text vor.', hint:'Zurück, dann "Gesprochene Inhalte".',
+          ziel:['ssSprich()', "ssGo('bhsprich')", "ssGo('bh')"] },
+        { t:'Stelle den Text wieder auf genau 100%.', hint:'Nochmal zu "Anzeige und Textgröße".',
+          ziel:['.setslider input', "ssGo('bhtext')", "ssGo('bh')"] }
       ] }
   ]},
 
@@ -601,7 +629,51 @@ const STATIONS = [
   ]}
 ];
 
-function station(id){ return STATIONS.find(s => s.id === id); }
+/* ============================================================
+   Meisterprüfung
+
+   Warum es sie gibt: Die Pflichtmodule sind fuer schnelle SuS in
+   wenigen Minuten durch, danach passiert nichts mehr. Die Pruefung
+   zieht ein bereits geschafftes Modul zufaellig noch einmal hervor,
+   diesmal aber unter Wettkampfbedingungen:
+
+     - keine Tipps, auch keine Zeitsperre die irgendwann aufgeht
+     - hoechstens 2 Fehlgriffe, beim dritten ist der Lauf vorbei
+     - der normale Fortschritt bleibt davon unberuehrt
+
+   Dadurch braucht die Differenzierung keine neuen Inhalte und steht
+   in jeder der sechs Stunden zur Verfuegung: Es wird immer nur das
+   geprueft, was die Schuelerin oder der Schueler schon geschafft hat.
+   Drei bestandene Laeufe geben das Meister-Abzeichen.
+   ============================================================ */
+const MEISTER = { id:'meister', grp:3, e:'🏆', t:'Meisterprüfung', sub:'Ohne Tipps, mit Fehlerkonto', mods:[] };
+
+/* Baut das gezogene Modul als Klon nach. Der Klon heisst immer 'lauf',
+   damit der Speicherschluessel meister_lauf konstant bleibt und ein
+   frueherer Lauf nie in einen neuen hineinwirkt. */
+function meisterSync(){
+  MEISTER.mods = [];
+  if (!S.pruef) return;
+  const q = STATIONS.find(s => s.id === S.pruef.stId);
+  const om = q && q.mods.find(m => m.id === S.pruef.modId);
+  if (om) MEISTER.mods = [Object.assign({}, om, { id:'lauf', profi:false })];
+}
+
+/* Alles, was geschafft ist und Auftraege hat. Das Gesten-Training faellt
+   raus: Das sind Bewegungen, keine Wege, die man sich merken muss. */
+function pruefKandidaten(){
+  const liste = [];
+  STATIONS.forEach(st => st.mods.forEach(m => {
+    if (m.type === 'gesten' || !m.missions) return;
+    if (modDone(st.id, m)) liste.push({ stId:st.id, modId:m.id, t:m.t });
+  }));
+  return liste;
+}
+
+function station(id){
+  if (id === MEISTER.id){ meisterSync(); return MEISTER; }
+  return STATIONS.find(s => s.id === id);
+}
 function mod(st, mid){ return station(st).mods.find(m => m.id === mid); }
 
 /* ============================================================
@@ -768,7 +840,18 @@ function viewHub(){
          '<div class="emoji" style="background:#fff">🎓</div><div class="info"><b>Dein iPad-Führerschein</b>' +
          '<span>Alle 6 Stationen geschafft! Hol dir deine Urkunde.</span></div><span class="modstate done">→</span></button></div>';
   }
-  h += '<button class="linkbtn" onclick="App.goCode()">🔑 Fortschritts-Code</button>';
+const kand = pruefKandidaten();
+  if (kand.length){
+    const best = (S.meister && S.meister.best) || 0;
+    h += '<div class="card" style="background:#FFF3E2"><button class="stationcard" onclick="App.goMeister()">' +
+         '<div class="emoji" style="background:#fff">🏆</div><div class="info"><b>Meisterprüfung' +
+         (best >= 3 ? ' 🏆' : '') + '</b><span>' +
+         (best ? best + (best === 1 ? ' Lauf' : ' Läufe') + ' bestanden · ohne Tipps, mit Fehlerkonto'
+               : 'Für Profis: ohne Tipps, mit Fehlerkonto') +
+         '</span></div><span class="modstate' + (best >= 3 ? ' done' : '') + '">' +
+         (best >= 3 ? '✓' : '→') + '</span></button></div>';
+  }
+    h += '<button class="linkbtn" onclick="App.goCode()">🔑 Fortschritts-Code</button>';
   h += '<div class="footer">Methodentraining iPad Jg. 7 · Dein Fortschritt bleibt auf diesem iPad</div>';
   return h;
 }
@@ -836,14 +919,145 @@ function viewGesten(m){
 }
 
 /* ============================================================
+   Tipp-System
+
+   Vorher stand der Lösungsweg dauerhaft in der Auftragszeile. Damit
+   war jeder Auftrag bloßes Abschreiben und die Station in wenigen
+   Minuten durch. Jetzt gibt es drei Stufen:
+
+     1. selbst probieren        (Tipp ist gesperrt)
+     2. Text-Tipp               (nach TIPP_WARTE Sekunden)
+     3. Pfeil auf die Stelle    (nochmal TIPP_PFEIL Sekunden später)
+
+   Die Hürde ist bewusst eine Zeitsperre und keine feste Obergrenze:
+   Wer wirklich feststeckt, kommt immer weiter (wichtig in einer Klasse,
+   in der die Lehrkraft nur begleitet). Aber niemand kann sich in
+   Sekunden durch alle Tipps klicken. Wie oft geholfen wurde, steht
+   sichtbar in der Auftragszeile und am Ende des Moduls.
+   ============================================================ */
+const TIPP_WARTE = 20;   // Sekunden bis zum Text-Tipp
+const TIPP_PFEIL = 15;   // weitere Sekunden bis zum Pfeil
+
+/* Findet das Element, auf das der Pfeil zeigen soll.
+   ziel ist entweder ein CSS-Selektor (beginnt mit # oder .) oder ein
+   Stück des onclick-Attributs, z. B. ssGo('anzeige'). Eine Liste wird
+   der Reihe nach durchprobiert, der erste sichtbare Treffer gewinnt.
+   So findet derselbe Auftrag je nach Bildschirm die richtige Stelle.
+   Ohne Treffer wird das Bedienelement genommen, das den Auftrag direkt
+   abschließt (onclick mit simOk). */
+function sichtbar(el){
+  if (!el) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.height > 0 && el.offsetParent !== null;
+}
+function einZiel(sel){
+  try {
+    if (sel[0] === '#' || sel[0] === '.') return document.querySelector(sel);
+    return document.querySelector('[onclick*="' + sel + '"]');
+  } catch(e){ return null; }
+}
+function zielEl(ziel){
+  const liste = Array.isArray(ziel) ? ziel : (ziel ? [ziel] : []);
+  for (const sel of liste){ const el = einZiel(sel); if (sichtbar(el)) return el; }
+  const alle = document.querySelectorAll('.sim [onclick*="simOk("]');
+  for (const el of alle) if (sichtbar(el)) return el;
+  return null;
+}
+
+function entferneZeiger(){
+  document.querySelectorAll('.zeiger, .zeigerring').forEach(e => e.remove());
+  if (App._zgT){ clearTimeout(App._zgT); App._zgT = null; }
+}
+function zeigeZiel(ziel){
+  entferneZeiger();
+  const el = zielEl(ziel);
+  if (!el) return false;
+  el.scrollIntoView({ block:'center', behavior:'smooth' });
+  setTimeout(() => {
+    const r = el.getBoundingClientRect();
+    const ring = document.createElement('div');
+    ring.className = 'zeigerring';
+    ring.style.left = (r.left - 4) + 'px';  ring.style.top = (r.top - 4) + 'px';
+    ring.style.width = (r.width + 8) + 'px'; ring.style.height = (r.height + 8) + 'px';
+    /* Platz suchen: links daneben, sonst rechts daneben, sonst darueber.
+       Auf einem hochkant gehaltenen iPad ist seitlich oft kein Platz. */
+    const pf = document.createElement('div');
+    if (r.left > 48){
+      pf.className = 'zeiger re'; pf.textContent = '\ud83d\udc49';
+      pf.style.top  = (r.top + r.height / 2 - 19) + 'px';
+      pf.style.left = (r.left - 44) + 'px';
+    } else if (window.innerWidth - r.right > 48){
+      pf.className = 'zeiger li'; pf.textContent = '\ud83d\udc48';
+      pf.style.top  = (r.top + r.height / 2 - 19) + 'px';
+      pf.style.left = (r.right + 10) + 'px';
+    } else {
+      pf.className = 'zeiger ob'; pf.textContent = '\ud83d\udc47';
+      pf.style.top  = Math.max(4, r.top - 42) + 'px';
+      pf.style.left = (r.left + r.width / 2 - 17) + 'px';
+    }
+    document.body.appendChild(ring);
+    document.body.appendChild(pf);
+    App._zgT = setTimeout(entferneZeiger, 6000);
+  }, 260);
+  return true;
+}
+
+/* Wie weit ist der Tipp fuer den laufenden Auftrag freigeschaltet? */
+function tippStand(){
+  const T = App._tip;
+  if (!T) return null;
+  if (T.stufe === 0){
+    const s = Math.floor((Date.now() - T.t0) / 1000);
+    return s >= TIPP_WARTE
+      ? { frei:true,  txt:'\ud83d\udca1 Tipp anzeigen' }
+      : { frei:false, txt:'\ud83d\udca1 Tipp in ' + (TIPP_WARTE - s) + ' s' };
+  }
+  if (!T.zeigbar) return null;                 // kein Pfeilziel: bleibt beim Text
+  const s2 = Math.floor((Date.now() - T.t1) / 1000);
+  return s2 >= TIPP_PFEIL
+    ? { frei:true,  txt:'\ud83d\udc49 Stelle zeigen' }
+    : { frei:false, txt:'\ud83d\udc49 Stelle zeigen in ' + (TIPP_PFEIL - s2) + ' s' };
+}
+/* Laeuft dauerhaft und beschriftet nur den Knopf neu. Ein voller
+   render() wuerde den Simulator-Zustand im DOM zerstoeren. */
+function tippTick(){
+  const b = document.getElementById('tippbtn');
+  if (!b) return;
+  const st = tippStand();
+  if (!st) return;
+  b.textContent = st.txt;
+  b.disabled = !st.frei;
+}
+setInterval(tippTick, 500);
+
+/* ============================================================
    Simulator-Gerüst: Auftragszeile, Kopf, Abschluss, Ordner-Wahl
    ============================================================ */
 function missionBar(m, x){
   if (x.mi >= m.missions.length)
     return '<div class="mission ok">✅ Alle Aufträge geschafft!</div>';
   const cur = m.missions[x.mi];
-  return '<div class="mission" id="missionbar">Auftrag ' + (x.mi + 1) + ' von ' + m.missions.length + ': ' + cur.t +
-    (cur.hint ? '<br><small style="font-weight:400">💡 ' + cur.hint + '</small>' : '') + '</div>';
+
+  /* Neuer Auftrag: Tipp-Uhr von vorn. Bei jedem weiteren render()
+     laeuft sie einfach weiter, weil der Schluessel gleich bleibt. */
+  const k = mkey() + '#' + x.mi;
+  if (!App._tip || App._tip.k !== k)
+    App._tip = { k:k, t0:Date.now(), stufe:0, zeigbar:false };
+
+  let h = '<div class="mission" id="missionbar">Auftrag ' + (x.mi + 1) + ' von ' + m.missions.length + ': ' + cur.t;
+  if (S.st === MEISTER.id){
+    h += '<div class="tippzeile"><span class="tipptext">🚫 Prüfung: keine Tipps.</span>' +
+         '<span class="tippzahl">Fehlgriffe: ' + (x.fehler || 0) + ' von 3</span></div>';
+  } else if (cur.hint){
+    const st = tippStand();
+    h += '<div class="tippzeile">';
+    if (st) h += '<button class="tippbtn" id="tippbtn"' + (st.frei ? '' : ' disabled') +
+                 ' onclick="App.tipp()">' + st.txt + '</button>';
+    if (App._tip.stufe > 0) h += '<span class="tipptext">💡 ' + cur.hint + '</span>';
+    if (x.tipps) h += '<span class="tippzahl">' + x.tipps + (x.tipps === 1 ? ' Tipp' : ' Tipps') + '</span>';
+    h += '</div>';
+  }
+  return h + '</div>';
 }
 function simHead(m){
   let h = topbar(m.e + ' ' + m.t, m.sub, 'App.goStation(\'' + S.st + '\')');
@@ -851,9 +1065,15 @@ function simHead(m){
   return h;
 }
 function simFooter(m, x){
+  if (S.st === MEISTER.id) return meisterFooter(m, x);
   if (x.mi < m.missions.length) return '';
+  const t = x.tipps || 0;
+  const lob = t === 0
+    ? '<p style="font-weight:700;color:var(--ok)">🏅 Und das ganz ohne Tipp. Stark!</p>'
+    : '<p style="color:var(--muted)">Du hast ' + t + (t === 1 ? ' Tipp' : ' Tipps') +
+      ' gebraucht. Probier das Modul ruhig noch einmal, ganz ohne.</p>';
   return '<div class="card big" style="margin-top:14px"><div class="icon">🎉</div><h2>Training gemeistert!</h2>' +
-    '<p>Jetzt kannst du es auch am echten iPad. Dein Arbeitsblatt sagt dir, wie es weitergeht.</p>' +
+    '<p>Jetzt kannst du es auch am echten iPad. Dein Arbeitsblatt sagt dir, wie es weitergeht.</p>' + lob +
     '<button class="btn ok" onclick="App.goStation(\'' + S.st + '\')">Zurück zur Station</button></div>';
 }
 
@@ -1877,6 +2097,65 @@ function viewZert(){
   return h;
 }
 
+function viewMeister(){
+  const kand = pruefKandidaten();
+  const best = (S.meister && S.meister.best) || 0;
+  const lauf = S.m['meister_lauf'] || {};
+  let h = topbar('🏆 Meisterprüfung', 'Für Profis: ohne Tipps', 'App.goHub()');
+
+  if (S.pruef && lauf.aus){
+    h += '<div class="codemsg bad">❌ Drei Fehlgriffe, der Lauf ist vorbei. Das macht nichts: ' +
+         'Du kannst sofort einen neuen starten.</div>';
+  }
+  if (S.pruef && !lauf.aus && lauf.mi >= 0 && MEISTER.mods.length && lauf.mi < MEISTER.mods[0].missions.length){
+    h += '<div class="codemsg ok">⏸ Dein Lauf „' + esc(MEISTER.mods[0].t) + '“ läuft noch.</div>';
+  }
+
+  h += '<div class="card"><p style="font-size:15px;color:var(--muted);line-height:1.55">' +
+       'Die Prüfung zieht eines deiner geschafften Module zufällig noch einmal hervor. ' +
+       'Diesmal gilt:</p>' +
+       '<p style="font-size:15px;line-height:1.9;margin-top:8px">' +
+       '🚫 <b>Keine Tipps.</b> Du musst den Weg selbst wissen.<br>' +
+       '❌ <b>Höchstens 2 Fehlgriffe.</b> Beim dritten ist der Lauf vorbei.<br>' +
+       '🔄 <b>Dein Fortschritt bleibt.</b> Hier kannst du nichts verlieren.</p></div>';
+
+  if (!kand.length){
+    h += '<div class="card"><p style="font-size:15px;color:var(--muted)">' +
+         'Schaffe erst ein Modul in einer Station. Dann kannst du dich hier prüfen lassen.</p></div>';
+  } else {
+    h += '<div class="card"><p class="codesub" style="text-align:left">' + kand.length +
+         ' Module können gezogen werden · ' + best + ' von 3 Läufen bestanden</p></div>';
+    h += '<button class="btn ok" onclick="App.pruefStart()">' +
+         (S.pruef && !lauf.aus && MEISTER.mods.length && lauf.mi < MEISTER.mods[0].missions.length
+            ? 'Neuen Lauf ziehen' : '🎲 Prüfungslauf starten') + '</button>';
+  }
+  if (best >= 3){
+    h += '<div class="badgecard g3"><div class="medal">🏆</div><h2>Meister</h2>' +
+         '<div class="bname">' + (S.name ? esc(S.name) : 'Trage deinen Namen in der App ein') + '</div>' +
+         '<div class="bsub">hat ' + best + ' Prüfungsläufe ohne Tipps bestanden</div></div>';
+  }
+  h += '<button class="btn" onclick="App.goHub()">Zurück zur Übersicht</button>';
+  return h;
+}
+
+function meisterFooter(m, x){
+  if (x.mi < m.missions.length) return '';
+  if (!x.gutgeschrieben){
+    x.gutgeschrieben = true;
+    if (!S.meister) S.meister = { best:0 };
+    S.meister.best = (S.meister.best || 0) + 1;
+    saveS();
+  }
+  const best = S.meister.best;
+  return '<div class="card big" style="margin-top:14px"><div class="icon">🏆</div><h2>Lauf bestanden!</h2>' +
+    '<p>„' + esc(m.t) + '“ ohne einen einzigen Tipp geschafft' +
+    (x.fehler ? ', mit ' + x.fehler + (x.fehler === 1 ? ' Fehlgriff' : ' Fehlgriffen') : ' und ohne Fehlgriff') + '.</p>' +
+    '<p style="font-weight:700;color:var(--ok)">' + best + ' von 3 Läufen bestanden' +
+    (best >= 3 ? ' – du bist Meister! 🏆' : '') + '</p>' +
+    '<button class="btn ok" onclick="App.pruefStart()">Nächsten Lauf ziehen</button>' +
+    '<button class="btn" onclick="App.goMeister()">Zurück zur Prüfung</button></div>';
+}
+
 function viewCode(){
   const code   = codeMake();
   const fertig = STATIONS.filter(stComplete).length;
@@ -1924,6 +2203,60 @@ const App = {
   goBadge(){ S.view = 'badge'; saveS(); render(); confetti(); },
   goZert(){ S.view = 'zert'; saveS(); render(); confetti(); },
   goCode(){ CODEMSG = null; S.view = 'code'; saveS(); render(); },
+
+  goMeister(){ S.view = 'meister'; saveS(); render(); },
+
+  /* Zieht zufaellig ein geschafftes Modul und startet es mit frischem
+     Zustand. Zweimal dasselbe hintereinander wird vermieden, solange
+     es Alternativen gibt. */
+  pruefStart(){
+    const kand = pruefKandidaten();
+    if (!kand.length) return;
+    let wahl = kand[Math.floor(Math.random() * kand.length)];
+    if (kand.length > 1 && S.pruef){
+      let versuch = 0;
+      while (wahl.stId === S.pruef.stId && wahl.modId === S.pruef.modId && versuch < 8){
+        wahl = kand[Math.floor(Math.random() * kand.length)];
+        versuch++;
+      }
+    }
+    S.pruef = { stId:wahl.stId, modId:wahl.modId };
+    S.m['meister_lauf'] = { mi:0, fehler:0 };
+    S.st = MEISTER.id;
+    meisterSync();
+    App.goMod('lauf');
+  },
+
+  pruefAus(){
+    const x = MS('meister_lauf');
+    x.aus = true;
+    saveS();
+    App.goMeister();
+  },
+
+  /* Tipp anfordern. Stufe 1 = Text, Stufe 2 = Pfeil auf die Stelle.
+     Jede Stufe zaehlt als ein Tipp und ist sichtbar. */
+  tipp(){
+    const st = tippStand();
+    if (!st || !st.frei) return;
+    const m = mod(S.st, S.md); if (!m) return;
+    const x = MS(mkey());
+    const cur = m.missions[x.mi]; if (!cur) return;
+    x.tipps = (x.tipps || 0) + 1;
+
+    if (App._tip.stufe === 0){
+      App._tip.stufe = 1;
+      App._tip.t1 = Date.now();
+      /* Gibt es ueberhaupt eine Stelle zum Zeigen? Wenn nicht, bleibt
+         es beim Text und der Knopf verschwindet. */
+      App._tip.zeigbar = !!zielEl(cur.ziel);
+      saveS(); render();
+      return;
+    }
+    App._tip.stufe = 2;
+    saveS(); render();
+    setTimeout(() => zeigeZiel(cur.ziel), 40);
+  },
   codeRedeem(){
     const el = document.getElementById('codein');
     const v  = codeParse(el ? el.value : '');
@@ -1969,6 +2302,24 @@ const App = {
     if (!bar) return;
     clearTimeout(App._noT);
     bar.classList.add('no');
+
+    /* In der Meisterprüfung kostet jeder Fehlgriff. Beim dritten ist
+       Schluss, aber die Erklärung bleibt lang genug stehen. */
+    if (S.st === MEISTER.id){
+      const x = MS(mkey());
+      x.fehler = (x.fehler || 0) + 1;
+      saveS();
+      if (x.fehler >= 3){
+        bar.innerHTML = '❌ ' + msg + '<br>Dritter Fehlgriff: Der Prüfungslauf ist vorbei.';
+        App._noT = setTimeout(() => App.pruefAus(), 3000);
+        return;
+      }
+      bar.innerHTML = '🤔 ' + msg + '<br><small style="font-weight:400">Fehlgriff ' +
+                      x.fehler + ' von 3</small>';
+      App._noT = setTimeout(render, 2600);
+      return;
+    }
+
     bar.innerHTML = '🤔 ' + msg;
     App._noT = setTimeout(render, 2200);
   },
@@ -3073,13 +3424,15 @@ const VIEWS = {
   scansim: viewScansim, splitsim: viewSplitsim
 };
 function render(){
+  entferneZeiger();   // der Pfeil gilt immer nur fuer den Moment
   const el = document.getElementById('app');
   let h = '';
   if (S.view === 'hub') h = viewHub();
-  else if (S.view === 'station') h = viewStation();
+  else if (S.view === 'station') h = (S.st === MEISTER.id) ? viewMeister() : viewStation();
   else if (S.view === 'badge') h = viewBadge();
   else if (S.view === 'zert') h = viewZert();
   else if (S.view === 'code') h = viewCode();
+  else if (S.view === 'meister') h = viewMeister();
   else if (S.view === 'mod'){
     const m = mod(S.st, S.md);
     if (!m){ S.view = 'station'; h = viewStation(); }
