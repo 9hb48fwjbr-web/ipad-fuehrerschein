@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="iPad-Führerschein">
+<meta name="theme-color" content="#2E75B6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<title>iPad-Führerschein | Methodentraining Jg. 7</title>
+<style>
+/* ============================================================
+   iPad-Führerschein - Methodentraining iPad Jg. 7 (V4)
+   Single-File-PWA. Jedes Modul ist ein Simulator: Die App
+   prüft echte Handlungen - nichts wird nur abgehakt.
+   Farbwelt wie Printmaterial: Blau (MT2), Grün (MT3).
+   ============================================================ */
+:root{
+  --blue:#1F4E79; --mid:#2E75B6; --lightblue:#DEEAF1;
+  --green:#375623; --midgreen:#548235; --lightgreen:#E2EFDA;
+  --orange:#C55A11; --lightorange:#FCE4D6;
+  --bg:#F2F5F9; --card:#FFFFFF; --text:#1C2733; --muted:#5B6B7C;
+  --ok:#2E8540; --okbg:#E7F4EA; --bad:#C0392B; --badbg:#FBEAE7;
+  --radius:18px; --shadow:0 2px 10px rgba(31,78,121,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--text);
+  -webkit-tap-highlight-color:transparent;
+  min-height:100vh;
+}
+#app{max-width:720px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+
+/* ---- Kopfzeile ---- */
+.top{display:flex;align-items:center;gap:12px;margin:8px 0 18px}
+.top h1{font-size:22px;color:var(--blue);line-height:1.2}
+.top .sub{font-size:13px;color:var(--muted);margin-top:2px}
+.back{
+  flex:0 0 auto;border:none;background:var(--card);box-shadow:var(--shadow);
+  width:44px;height:44px;border-radius:50%;font-size:20px;color:var(--mid);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.back:active{transform:scale(.94)}
+
+/* ---- Karten ---- */
+.card{
+  background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:16px;margin-bottom:14px;
+}
+.stationcard{
+  display:flex;align-items:center;gap:14px;border:none;width:100%;text-align:left;
+  cursor:pointer;font:inherit;color:inherit;background:transparent;
+}
+.stationcard .emoji{
+  flex:0 0 56px;height:56px;border-radius:16px;background:var(--lightblue);
+  display:flex;align-items:center;justify-content:center;font-size:30px;
+}
+.stationcard.g3 .emoji{background:var(--lightgreen)}
+.stationcard .info{flex:1;min-width:0}
+.stationcard .info b{display:block;font-size:17px;margin-bottom:2px}
+.stationcard .info span{font-size:13px;color:var(--muted)}
+.stationcard .ring{flex:0 0 auto}
+.grouplabel{
+  font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;
+  letter-spacing:.06em;margin:20px 4px 10px;
+}
+
+/* ---- Fortschrittsring ---- */
+.ringwrap{position:relative;width:52px;height:52px}
+.ringwrap svg{transform:rotate(-90deg)}
+.ringwrap .pct{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--mid);
+}
+
+/* ---- Buttons ---- */
+.btn{
+  display:block;width:100%;border:none;border-radius:14px;padding:15px 18px;
+  font-size:17px;font-weight:600;cursor:pointer;font-family:inherit;
+  background:var(--mid);color:#fff;margin-top:10px;
+}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--lightblue);color:var(--blue)}
+.btn.ok{background:var(--ok)}
+.btn:disabled{opacity:.4}
+.linkbtn{
+  background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;
+  text-decoration:underline;font-family:inherit;padding:10px;display:block;margin:6px auto 0;
+}
+
+/* ---- Fortschritts-Code ---- */
+.codebox{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-size:46px;font-weight:800;letter-spacing:12px;text-align:center;
+  color:var(--blue);background:#F0F5FA;border:2px dashed #A9C4DE;
+  border-radius:14px;padding:18px 8px 18px 20px;margin:12px 0 8px;
+}
+.codesub{text-align:center;font-size:14px;color:var(--muted);margin:0}
+.codemsg{
+  border-radius:12px;padding:13px 15px;font-size:15px;line-height:1.45;
+  margin:0 0 12px;font-weight:600;
+}
+.codemsg.ok{background:var(--okbg);color:var(--ok)}
+.codemsg.bad{background:var(--badbg);color:var(--bad)}
+.codein input{
+  font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  font-size:30px;letter-spacing:8px;text-align:center;text-transform:uppercase;
+}
+
+/* ---- Modul-Liste (Stationsansicht) ---- */
+.modcard{display:flex;align-items:center;gap:14px;border:none;width:100%;
+  text-align:left;cursor:pointer;font:inherit;color:inherit;background:transparent}
+.modcard .emoji{flex:0 0 48px;height:48px;border-radius:14px;background:var(--lightblue);
+  display:flex;align-items:center;justify-content:center;font-size:24px}
+.modcard.g3 .emoji{background:var(--lightgreen)}
+.modcard .info{flex:1}
+.modcard .info b{display:block;font-size:16px}
+.modcard .info span{font-size:13px;color:var(--muted)}
+.modstate{font-size:14px;font-weight:700;color:var(--muted);white-space:nowrap}
+.modstate.done{color:var(--ok)}
+.modcard.profi .emoji{background:var(--lightorange)}
+
+/* ---- Gesten-Trainer ---- */
+.pad{
+  height:300px;border:3px dashed var(--mid);border-radius:var(--radius);
+  background:var(--lightblue);display:flex;flex-direction:column;gap:10px;
+  align-items:center;justify-content:center;user-select:none;-webkit-user-select:none;
+  touch-action:none;overflow:hidden;position:relative;transition:background .25s,border-color .25s;
+}
+.pad .bigicon{font-size:64px;transition:transform .1s}
+.pad .hint{font-size:16px;color:var(--blue);font-weight:600;text-align:center;padding:0 20px}
+.pad.success{background:var(--okbg);border-color:var(--ok)}
+.pad.success .hint{color:var(--ok)}
+.pad.sys{background:#fff;justify-content:flex-end;padding-bottom:8px}
+.fakeapp{position:absolute;inset:14px 14px 46px;background:#FBF7EC;border-radius:12px;padding:14px;text-align:left}
+.fakeapp b{font-size:15px;color:var(--text)}
+.fakeapp .fl{height:8px;background:#E4DCC8;border-radius:4px;margin-top:12px}
+.homebar{width:38%;height:5px;border-radius:3px;background:#1C2733;margin:6px auto 2px;position:relative;z-index:2}
+.pad.sys .hint{position:relative;z-index:2;background:rgba(255,255,255,.88);border-radius:10px;padding:6px 12px}
+.scrollbox{
+  height:300px;border:3px dashed var(--mid);border-radius:var(--radius);
+  background:var(--lightblue);overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.scrollbox .item{padding:16px 20px;border-bottom:1px solid rgba(46,117,182,.18);font-size:16px;color:var(--blue)}
+.scrollbox.success{border-color:var(--ok);background:var(--okbg)}
+.gprog{display:flex;gap:6px;justify-content:center;margin:14px 0 6px}
+.gdot{width:10px;height:10px;border-radius:50%;background:#C6D4E2}
+.gdot.done{background:var(--ok)}
+.gdot.cur{background:var(--mid);transform:scale(1.25)}
+.gtitle{text-align:center;font-size:19px;font-weight:700;color:var(--blue);margin-bottom:4px}
+.gdesc{text-align:center;font-size:14px;color:var(--muted);margin-bottom:12px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.shake{animation:shake .3s}
+
+/* ---- Eingaben ---- */
+.field{margin-top:12px}
+.field label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:6px}
+.field input{
+  width:100%;padding:13px 14px;font-size:16px;border:2px solid #D5DEE8;border-radius:12px;
+  font-family:inherit;background:#fff;color:var(--text);
+}
+.field input:focus{outline:none;border-color:var(--mid)}
+
+/* ---- Ergebnis / Badge / Zertifikat ---- */
+.big{text-align:center;padding:26px 16px}
+.big .icon{font-size:70px;margin-bottom:10px}
+.big h2{font-size:24px;color:var(--blue);margin-bottom:8px}
+.big p{font-size:16px;color:var(--muted);line-height:1.5}
+.badgecard{
+  border:3px solid var(--mid);border-radius:22px;padding:26px 18px;text-align:center;
+  background:linear-gradient(160deg,#FFFFFF 60%,var(--lightblue));margin-bottom:14px;
+}
+.badgecard.g3{border-color:var(--midgreen);background:linear-gradient(160deg,#FFFFFF 60%,var(--lightgreen))}
+.badgecard .medal{font-size:80px}
+.badgecard h2{color:var(--blue);font-size:24px;margin:8px 0 4px}
+.badgecard .bname{font-size:20px;font-weight:700;margin:8px 0}
+.badgecard .bsub{font-size:14px;color:var(--muted);line-height:1.5}
+.zert{
+  border:4px double var(--blue);border-radius:14px;padding:30px 20px;text-align:center;
+  background:linear-gradient(170deg,#FFFDF6,#F3F7FC);margin-bottom:14px;
+}
+.zert .zkopf{font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.zert h2{font-size:30px;color:var(--blue);margin:10px 0 4px}
+.zert .zname{font-size:24px;font-weight:800;margin:14px 0 6px;color:var(--text)}
+.zert .ztext{font-size:15px;color:var(--muted);line-height:1.6}
+.zert .zliste{margin:16px auto;display:inline-block;text-align:left;font-size:15px;line-height:2}
+.zert .zdatum{margin-top:14px;font-size:14px;color:var(--muted)}
+
+/* ---- iPad-Simulator: Rahmen + Auftragszeile ---- */
+.sim{border:3px solid #B9C7D6;border-radius:22px;background:#fff;overflow:hidden;position:relative;user-select:none;-webkit-user-select:none}
+.mission{background:var(--lightorange);padding:11px 14px;font-size:15px;font-weight:600;color:#5A2D0C;line-height:1.4}
+.mission.ok{background:var(--okbg);color:#1D5A2E}
+.mission.no{background:var(--badbg);color:#7C2418}
+
+/* ---- Home-Bildschirm-Simulator ---- */
+.homescreen{background:linear-gradient(160deg,#79A7D9,#4A6FA5);min-height:360px;padding:18px 14px 10px;position:relative;touch-action:none;overflow:hidden}
+.apps{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;min-height:210px;align-content:start}
+.appicon{display:flex;flex-direction:column;align-items:center;gap:4px;border:none;background:none;cursor:pointer;font-family:inherit;touch-action:none;padding:0}
+.appicon .ai{width:52px;height:52px;border-radius:13px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.appicon .an{font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.appicon.wiggle .ai{animation:wiggle .3s infinite;outline:3px solid #fff}
+@keyframes wiggle{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.dock{background:rgba(255,255,255,.28);border-radius:18px;margin-top:12px;padding:8px;display:flex;justify-content:center;gap:14px;min-height:70px;align-items:center}
+.dock.drop{outline:3px dashed #fff;outline-offset:-3px}
+.pagedots{display:flex;justify-content:center;gap:6px;margin:10px 0 4px}
+.pagedots span{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.5)}
+.pagedots span.on{background:#fff}
+.spot{position:absolute;inset:0;background:rgba(20,40,70,.88);padding:22px;z-index:5}
+.spot input{width:100%;padding:12px;font-size:16px;border-radius:12px;border:none;font-family:inherit}
+.spotres{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.spotres .appicon{flex-direction:row;gap:10px}
+.spotres .an{font-size:15px;text-shadow:none;color:#fff}
+.switcher{background:#3A4A5D;min-height:360px;display:flex;align-items:center;gap:14px;padding:20px;overflow-x:auto}
+.taskcard{flex:0 0 130px;height:180px;background:#fff;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-size:34px;touch-action:none;position:relative}
+.taskcard .tn{font-size:12px;color:var(--muted)}
+
+/* ---- Widgets (Profi-Modul) ---- */
+.hsplus,.hsdone{position:absolute;top:8px;z-index:4;border:none;border-radius:14px;padding:7px 14px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hsplus{left:8px}
+.hsdone{right:8px;color:var(--mid)}
+.widgettile{grid-column:span 2;grid-row:span 2;background:rgba(255,255,255,.94);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:118px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
+.wiggleall{animation:wiggle .3s infinite}
+.wgal{position:absolute;inset:0;background:rgba(20,40,70,.93);z-index:6;padding:18px;overflow-y:auto}
+.wtile{width:100%;border:none;border-radius:14px;background:#fff;padding:14px;font-family:inherit;font-size:15px;font-weight:600;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:12px;text-align:left}
+.wtile .we{font-size:30px}
+
+/* ---- Dateien-Simulator ---- */
+.fsim{min-height:360px;background:#F7F8FA;position:relative}
+.fbar{display:flex;gap:8px;padding:10px;border-bottom:1px solid #E2E7EE;align-items:center;flex-wrap:wrap}
+.fbtn{border:none;background:var(--lightblue);color:var(--blue);font-weight:600;border-radius:10px;padding:9px 13px;font-size:14px;cursor:pointer;font-family:inherit}
+.crumb{font-size:14px;color:var(--muted);padding:8px 14px;border-bottom:1px solid #EEF1F5}
+.frow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border:none;background:#fff;border-bottom:1px solid #EEF1F5;font:inherit;text-align:left;cursor:pointer;font-size:15px;touch-action:none}
+.frow .fi{font-size:22px}
+.frow small{color:var(--muted);margin-left:auto}
+.simdlg{position:absolute;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;padding:20px;z-index:7}
+.simdlg .box{background:#fff;border-radius:14px;padding:16px;width:100%;max-width:340px;max-height:100%;overflow-y:auto}
+.simdlg .box b{display:block;margin-bottom:4px}
+.simdlg input{width:100%;padding:10px;font-size:16px;border:2px solid #D5DEE8;border-radius:10px;margin-top:8px;font-family:inherit}
+
+/* ---- Einstellungen-Simulator ---- */
+.setsim{min-height:360px;background:#F7F8FA}
+.setrow{display:flex;align-items:center;gap:10px;width:100%;padding:13px 14px;background:#fff;border:none;border-bottom:1px solid #EEF1F5;font:inherit;font-size:15px;text-align:left;cursor:pointer}
+.setrow .si{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;flex:0 0 30px}
+.setrow .chev{margin-left:auto;color:#C0C8D2}
+.setrow .val{margin-left:auto;color:var(--muted);font-size:14px}
+.setslider{padding:16px 14px;background:#fff;border-bottom:1px solid #EEF1F5}
+.setslider input{width:100%}
+.setslider .pctval{text-align:center;font-weight:700;color:var(--blue);margin-top:6px}
+.sw{width:46px;height:27px;border-radius:14px;background:#D5DEE8;position:relative;display:inline-block;transition:background .2s;flex:0 0 46px}
+.sw::after{content:'';position:absolute;width:23px;height:23px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.sw.on{background:var(--ok)}
+.sw.on::after{left:21px}
+
+/* ---- Kontrollzentrum-Simulator ---- */
+.ccsim{min-height:360px;background:linear-gradient(160deg,#79A7D9,#4A6FA5);position:relative;touch-action:none;overflow:hidden}
+.ccstatus{position:absolute;top:6px;right:12px;color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.ccapps{font-size:36px;opacity:.55;text-align:center;padding:70px 20px 0;line-height:2;letter-spacing:16px;filter:saturate(.7)}
+.ccpanel{position:absolute;top:8px;right:8px;width:246px;background:rgba(245,247,250,.97);border-radius:18px;padding:14px;box-shadow:0 8px 30px rgba(0,0,0,.35);z-index:5;display:flex;gap:12px}
+.ccslider{width:58px;height:150px;background:#DDE3EA;border-radius:16px;position:relative;overflow:hidden;touch-action:none;flex:0 0 58px}
+.ccslider .fill{position:absolute;left:0;right:0;bottom:0;background:#fff}
+.ccslider .ic{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:20px;z-index:2}
+.cctiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;flex:1;align-content:start}
+.cctile{width:100%;aspect-ratio:1/1;border:none;border-radius:14px;background:#E4E9F0;font-size:22px;cursor:pointer;font-family:inherit}
+.cctile.on{background:#3B82F6}
+.cctile.moonon{background:#7B61C9}
+.cctile.warn{background:#F59E0B}
+
+/* ---- Kamera-Simulator ---- */
+.camview{background:#20272F;min-height:340px;position:relative;display:flex;flex-direction:column}
+.hwbar{display:flex;justify-content:flex-end;gap:8px;padding:8px 10px;background:#151A20}
+.hwbtn{border:none;border-radius:8px;background:#3A4552;color:#fff;font-size:12px;padding:8px 11px;font-family:inherit;cursor:pointer;touch-action:none}
+.hwbtn:active{background:#5B6B7C}
+.finder{flex:1;display:flex;align-items:center;justify-content:center;padding:18px}
+.tafelgfx{background:#2F5D3A;border:6px solid #8B5A2B;border-radius:8px;color:#F3F7F0;padding:16px 22px;font-size:16px;line-height:1.7;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+.cambar{display:flex;align-items:center;padding:10px 14px;gap:12px;background:#151A20}
+.camthumb{width:44px;height:44px;border-radius:8px;background:#33404E;border:2px solid rgba(255,255,255,.25);display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;flex:0 0 44px}
+.shutter{width:58px;height:58px;border-radius:50%;background:#fff;border:4px solid #9AA7B5;margin:0 auto;cursor:pointer;flex:0 0 58px}
+.shutter:active{transform:scale(.92)}
+.camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s;z-index:6}
+.camflash.on{opacity:.9}
+
+/* ---- Browser-Simulator ---- */
+.brchrome{background:#EDF1F5;border-bottom:1px solid #DDE3EA}
+.brtabs{display:flex;gap:6px;padding:8px 8px 0;overflow-x:auto}
+.brtab{display:flex;align-items:center;gap:6px;background:#DCE3EA;border:none;border-radius:10px 10px 0 0;padding:8px 10px;font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap;color:var(--muted)}
+.brtab.on{background:#fff;color:var(--text);font-weight:600}
+.brtab .x{border:none;background:none;font-size:12px;cursor:pointer;color:var(--muted);padding:2px 3px;font-family:inherit}
+.braddr{display:flex;gap:8px;padding:8px;background:#fff;align-items:center}
+.braddr input{flex:1;min-width:0;padding:9px 12px;border:2px solid #D5DEE8;border-radius:10px;font-size:14px;font-family:inherit}
+.brbtn{border:none;background:var(--lightblue);color:var(--blue);border-radius:10px;padding:9px 12px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:600}
+.brpage{min-height:250px;background:#fff;padding:18px}
+
+/* ---- IServ-Simulator ---- */
+.ishead{background:#2E75B6;color:#fff;padding:10px 14px;font-weight:700;font-size:15px}
+.isbody{display:flex;min-height:300px}
+.isnav{width:126px;background:#F2F5F9;border-right:1px solid #E2E7EE;display:flex;flex-direction:column;flex:0 0 126px}
+.isnav button{display:flex;align-items:center;gap:6px;border:none;background:none;padding:12px 10px;font-family:inherit;font-size:13px;text-align:left;cursor:pointer;border-bottom:1px solid #E9EDF2;color:var(--text)}
+.isnav button.on{background:#fff;font-weight:700;color:var(--blue)}
+.isbadge{background:var(--bad);color:#fff;border-radius:10px;font-size:11px;padding:1px 6px;margin-left:auto}
+.iscontent{flex:1;padding:14px;min-width:0}
+.isrow{display:block;width:100%;border:none;background:#fff;border-radius:10px;padding:12px;font-family:inherit;font-size:14px;text-align:left;cursor:pointer;margin-bottom:8px;box-shadow:0 1px 4px rgba(31,78,121,.08)}
+.isrow.unread{font-weight:700}
+
+/* ---- Passwort-Werkstatt ---- */
+.pwmeter{height:14px;border-radius:7px;background:#E4EAF1;overflow:hidden;margin-top:10px}
+.pwmeter div{height:100%;width:0;transition:width .25s,background .25s}
+.pwlab{font-size:14px;font-weight:700;margin-top:6px;min-height:20px}
+
+/* ---- Keynote-Simulator ---- */
+.kntools{display:flex;gap:8px;padding:8px;background:#fff;border-bottom:1px solid #E2E7EE;flex-wrap:wrap}
+.knwrap{display:flex;min-height:300px}
+.knrail{width:60px;background:#EDF1F5;border-right:1px solid #DDE3EA;padding:8px 6px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:0 0 60px}
+.knthumb{width:100%;aspect-ratio:4/3;border:2px solid #C6D4E2;border-radius:6px;background:#fff;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;color:var(--muted)}
+.knthumb.on{border-color:var(--mid);box-shadow:0 0 0 2px var(--lightblue);color:var(--blue)}
+.kncanvas{flex:1;display:flex;align-items:center;justify-content:center;padding:14px;background:#DDE3EA;min-width:0}
+.knslide{width:100%;max-width:340px;aspect-ratio:4/3;border-radius:8px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center;overflow:hidden}
+.tplgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:14px}
+.tpl{aspect-ratio:4/3;border:2px solid #D5DEE8;border-radius:10px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600}
+.knplay{position:absolute;inset:0;background:#111;z-index:8;display:flex;flex-direction:column;gap:12px;align-items:center;justify-content:center;color:#fff;cursor:pointer;text-align:center;padding:20px}
+.kprow{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid #D5DEE8;border-radius:12px;padding:13px;margin-bottom:8px;font-weight:600;font-size:15px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+
+/* ---- Klinik (Folien/Text reparieren) ---- */
+.patient{background:#fff;border-radius:10px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:16px;margin:14px}
+.fxline{display:block;width:100%;text-align:left;border:1px solid transparent;background:#F5F8FB;border-radius:8px;padding:9px 11px;font-size:14px;margin-bottom:6px;cursor:pointer;font-family:inherit;line-height:1.4}
+.fxline.shake{border-color:var(--bad);background:var(--badbg)}
+.swatches{display:flex;gap:12px;justify-content:center;padding:0 14px 16px}
+.swatch{width:46px;height:46px;border-radius:50%;border:3px solid #B9C7D6;cursor:pointer}
+.gapbtn{border:none;background:var(--lightorange);color:var(--orange);border-radius:6px;padding:2px 8px;margin:0 3px;cursor:pointer;font-family:inherit;font-size:13px;font-weight:700}
+
+/* ---- Pages-Simulator ---- */
+.pgdoc{background:#fff;margin:14px;border-radius:6px;box-shadow:0 3px 12px rgba(0,0,0,.14);min-height:270px;padding:20px 22px 34px;position:relative}
+.pgtitle-text{font-size:16px}
+.pgtitle-ueber{font-size:21px;font-weight:700}
+.pgtitle-titel{font-size:27px;font-weight:800}
+.pgsel{outline:3px solid var(--mid);outline-offset:2px;border-radius:3px}
+.pgword{cursor:pointer;padding:0 2px;border-radius:3px;background:#F5F8FB}
+.pgfoot{position:absolute;bottom:8px;left:0;right:0;text-align:center;color:var(--muted);font-size:12px}
+
+/* ---- Scanner-Simulator ---- */
+.scarea{position:relative;height:290px;background:#4A423B;overflow:hidden;touch-action:none}
+.scsheet{position:absolute;left:22%;top:16%;width:56%;height:68%;background:#FBFAF6;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+.scsheet .l{height:7px;background:#D8D5CC;border-radius:3px;margin:12px 14px 0}
+.scov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.schandle{position:absolute;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.95);border:3px solid var(--mid);transform:translate(-50%,-50%);touch-action:none;z-index:4;cursor:grab}
+
+/* ---- Split-View-Simulator ---- */
+.svwrap{display:flex;min-height:330px;position:relative}
+.svapp{display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.svbar{display:flex;justify-content:center;padding:6px;background:#EDF1F5;border-bottom:1px solid #DDE3EA}
+.svdots{border:none;background:#DCE3EA;border-radius:10px;padding:3px 18px;font-size:16px;cursor:pointer;color:var(--muted);font-family:inherit}
+.svdiv{width:16px;background:#C9D3DE;cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;flex:0 0 16px}
+.svdiv::after{content:'';width:5px;height:44px;border-radius:3px;background:#8FA1B3}
+
+/* ---- Konfetti ---- */
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti span{
+  position:absolute;top:-4vh;width:11px;height:16px;border-radius:3px;opacity:0;
+  animation:fall linear forwards;
+}
+@keyframes fall{
+  0%{opacity:1;transform:translateY(0) rotate(0deg)}
+  100%{opacity:.9;transform:translateY(112vh) rotate(680deg)}
+}
+
+.footer{text-align:center;font-size:12px;color:var(--muted);margin-top:26px;line-height:1.6}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="confetti"></div>
+<script>
+'use strict';
+/* ============================================================
+   Datenmodell + Speicher (localStorage, keine Schülerdaten
+   außer optionalem Vornamen auf dem Gerät selbst)
+   ============================================================ */
+const KEY = 'mtipad_v1';
+const PLATTFORM = 'IServ';   // Name der Schulplattform, hier zentral anpassbar
+
+function freshState(){ return { v:2, view:'hub', st:'s1', md:null, name:'', m:{} }; }
+let S = freshState();
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw){
+    const o = JSON.parse(raw);
+    if (o.v === 2) S = Object.assign(freshState(), o);
+  }
+} catch(e) { /* defekter Speicher: mit frischem Zustand starten */ }
+
+function saveS(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function MS(key){ if (!S.m[key]) S.m[key] = {}; return S.m[key]; }
+function mkey(){ return S.st + '_' + S.md; }
+
+/* ============================================================
+   Inhalte: 6 Stationen, jedes Modul ist ein Simulator.
+   Die App prüft jede Handlung selbst - kein Abhaken möglich.
+   Alles zum Schreiben und alle Echt-iPad-Aufgaben stehen auf
+   den Arbeitsblättern (Zeig-her-Nachweis).
+   ============================================================ */
+const STATIONS = [
+/* ── Station 1 · MT2 S1 ─────────────────────────────────── */
+{ id:'s1', grp:2, e:'📱', t:'Mein neues iPad', sub:'Gesten, Einstellungen, Kontrollzentrum',
+  badge:{ t:'iPad-Starter', e:'🏅' },
+  mods:[
+    { id:'gesten', type:'gesten', e:'👆', t:'Gesten-Training', sub:'Alle 8 Gesten - die App erkennt sie' },
+    { id:'einst', type:'setsim', e:'⚙️', t:'Einstellungs-Training', sub:'Helligkeit, Töne, WLAN, iPad-Name',
+      intro:'Das sind Übungs-Einstellungen in deiner App. Hier kann nichts kaputtgehen. Mach danach alles genauso am echten iPad!',
+      missions:[
+        { t:'Stelle die Helligkeit auf ungefähr 70%.', hint:'Tippe auf "Anzeige und Helligkeit".' },
+        { t:'Stelle die Lautstärke auf die Mitte.', hint:'Tippe auf "Töne".' },
+        { t:'Prüfe das WLAN: Tippe auf das verbundene Netz "Schulnetz".', hint:'Tippe auf "WLAN".' },
+        { t:'Finde den Namen dieses iPads. Tippe die Namens-Zeile an.', hint:'Der Weg: Allgemein, dann Info.' }
+      ] },
+    { id:'kontroll', type:'ccsim', e:'🎛️', t:'Kontrollzentrum-Training', sub:'Das Schnell-Menü im Griff',
+      intro:'Das Kontrollzentrum ist das Schnell-Menü deines iPads: Helligkeit und Ton blitzschnell ändern, ohne die Einstellungen zu öffnen.',
+      missions:[
+        { t:'Öffne das Kontrollzentrum: Wische von der rechten oberen Ecke nach unten.', hint:'Starte ganz oben rechts auf dem Übungs-Bildschirm und ziehe nach unten.' },
+        { t:'Ziehe die Helligkeit (Sonne) ganz nach oben.', hint:'Den hellen Balken nach oben ziehen.' },
+        { t:'Schalte "Nicht stören" ein: Tippe auf den Mond.', hint:'' },
+        { t:'Schalte den Mond wieder aus und schließe das Kontrollzentrum: Tippe daneben.', hint:'Erst der Mond, dann daneben tippen.' }
+      ] },
+    { id:'hilfen', profi:true, type:'setsim', variant:'hilfen', e:'⭐', t:'Profi: Einstellungs-Insider', sub:'Bedienungshilfen entdecken',
+      intro:'Freiwillige Profi-Mission: Dein iPad kann sich an dich anpassen. Finde die versteckten Helfer!',
+      missions:[
+        { t:'Finde die Bedienungshilfen in den Einstellungen.', hint:'Einfach in der Liste suchen und antippen.' },
+        { t:'Stelle den Text größer: mindestens 130%.', hint:'Anzeige und Textgröße, dann den Regler ziehen.' },
+        { t:'Schalte "Auswahl sprechen" ein: Dein iPad liest dir dann markierten Text vor.', hint:'Zurück, dann "Gesprochene Inhalte".' },
+        { t:'Stelle den Text wieder auf genau 100%.', hint:'Nochmal zu "Anzeige und Textgröße".' }
+      ] }
+  ]},
+
+/* ── Station 2 · MT2 S2 ─────────────────────────────────── */
+{ id:'s2', grp:2, e:'🗂️', t:'Ordnung im iPad', sub:'Apps, Dateien, Kamera',
+  badge:{ t:'Ordnungs-Profi', e:'🗄️' },
+  mods:[
+    { id:'apps', type:'homesim', e:'📲', t:'Home-Bildschirm-Training', sub:'Suchen, Dock, App-Switcher',
+      intro:'Das ist ein Übungs-Home-Bildschirm in deiner App. Hier kann nichts kaputtgehen. Danach kannst du alles am echten iPad!',
+      missions:[
+        { t:'Wische auf dem Bildschirm nach unten. Suche die App "Rechner" und tippe sie an.', hint:'So findest du jede App in 2 Sekunden.' },
+        { t:'Ziehe die App "Pages" nach unten ins Dock.', hint:'Halte Pages gedrückt, bis es wackelt. Dann ziehen.' },
+        { t:'Wische nach links zur zweiten Seite. Öffne dort "GoodNotes".', hint:'' },
+        { t:'Öffne den App-Switcher: Wische vom unteren Rand nach oben. Schließe dann "Safari": Karte nach oben wegwischen.', hint:'' }
+      ] },
+    { id:'dateien', type:'filesim', e:'📁', t:'Dateien-Training', sub:'Ordner bauen, sortieren, benennen, finden',
+      intro:'Das ist eine Übungs-Dateien-App. Baue hier deine Schul-Ordnung. Danach baust du sie genauso in der echten Dateien-App!',
+      missions:[
+        { t:'Lege einen neuen Ordner an. Nenne ihn: Schule', hint:'Tippe auf "+ Ordner".' },
+        { t:'Gehe in den Ordner "Schule". Lege dort 3 Ordner an: Mathe, Englisch, Deutsch', hint:'' },
+        { t:'Räum auf! Verschiebe die 4 Dateien in die richtigen Fach-Ordner.', hint:'Datei antippen, dann "Verschieben" wählen.' },
+        { t:'Benenne die Datei "IMG_2041.jpg" um. Neuer Name: 2027-02_Mathe_Tafelbild', hint:'Datei antippen, dann "Umbenennen". Regel: Datum_Fach_Thema. So findest du alles wieder!' },
+        { t:'Finde mit der Suche die Vokabel-Datei. Tippe sie im Suchergebnis an.', hint:'Tippe auf "Suchen" und gib einen Teil des Namens ein.' }
+      ] },
+    { id:'foto', type:'fotosim', e:'📷', t:'Kamera-Training', sub:'Foto, Screenshot, richtig sichern',
+      intro:'Übungs-Kamera: Fotografiere die Tafel und bring das Bild an den richtigen Ort. Genau so geht es nachher am echten iPad.',
+      missions:[
+        { t:'Fotografiere die Tafel: Tippe auf den runden Auslöser.', hint:'Der große weiße Knopf unten.' },
+        { t:'Mach einen Screenshot: Drücke die Obere Taste und die Lauter-Taste gleichzeitig.', hint:'Die zwei grauen Tasten oben. Wirklich gleichzeitig!' },
+        { t:'Öffne dein Tafel-Foto (kleines Bild unten links) und tippe auf Teilen, dann "In Dateien sichern".', hint:'Das Teilen-Symbol ist das Viereck mit dem Pfeil.' },
+        { t:'Wähle den richtigen Ordner: Schule, dann Mathe. Dann "Hier sichern".', hint:'' },
+        { t:'Gib dem Foto einen guten Namen. Muster: Datum_Fach_Thema', hint:'Zum Beispiel: 2027-02_Mathe_Tafelbild' }
+      ] },
+    { id:'ordprofi', profi:true, type:'filesim', variant:'profi', e:'⭐', t:'Profi: Ordnungs-Meister', sub:'ZIP, Favoriten, Blitz-Suche',
+      intro:'Freiwillige Profi-Mission in der Übungs-Dateien-App: drei Tricks für echte Ordnungs-Meister.',
+      missions:[
+        { t:'Entpacke die ZIP-Datei "Fotos_Wandertag.zip": Tippe sie an und wähle "Entpacken".', hint:'Eine ZIP ist ein gepackter Ordner voller Dateien.' },
+        { t:'Mach den Ordner "Schule" zum Favoriten: Halte ihn gedrückt und wähle den Stern.', hint:'Gedrückt halten, bis das Menü kommt.' },
+        { t:'Blitz-Suche: Finde das Strand-Foto und öffne es.', hint:'Es liegt tief in den Ordnern. Die Suche findet es sofort.' }
+      ] }
+  ]},
+
+/* ── Station 3 · MT2 S3 ─────────────────────────────────── */
+{ id:'s3', grp:2, e:'🌐', t:'Vernetzt und sicher', sub:'Safari, ' + PLATTFORM + ', Passwörter',
+  badge:{ t:'Netz-Checker', e:'🛡️' },
+  mods:[
+    { id:'safari', type:'safsim', e:'🧭', t:'Safari-Training', sub:'Adresse, Lesezeichen, Tabs',
+      intro:'Übungs-Browser: Lerne die drei wichtigsten Safari-Handgriffe. Hier kann nichts schiefgehen.',
+      missions:[
+        { t:'Öffne die Schulplattform: Tippe in die Adressleiste, gib "iserv.de" ein und tippe "Los".', hint:'Die Adressleiste ist das lange Feld oben.' },
+        { t:'Setze ein Lesezeichen für diese Seite: Teilen-Symbol (Pfeil), dann "Lesezeichen hinzufügen".', hint:'' },
+        { t:'Öffne einen neuen Tab (＋) und gib "fragfinn.de" ein.', hint:'fragFINN ist eine Suchmaschine extra für Schüler.' },
+        { t:'Zurück zu IServ, ohne zu tippen: Öffne die Lesezeichen (Buch-Symbol) und tippe den Eintrag an.', hint:'Genau dafür sind Lesezeichen da: ein Tipp statt Tippen.' }
+      ] },
+    { id:'iserv', type:'iservsim', e:'🎓', t:PLATTFORM + '-Training', sub:'Anmelden, E-Mail, Aufgabe abgeben',
+      intro:'Übungs-' + PLATTFORM + ': Hier probierst du alles gefahrlos aus. Danach klappt es auch mit deinem echten Zugang.',
+      missions:[
+        { t:'Melde dich an: Benutzername "alex.muster" und irgendein Übungs-Passwort. Dann "Anmelden".', hint:'Der Benutzername ist immer vorname.nachname.' },
+        { t:'Du hast Post! Öffne das Modul "E-Mail" und tippe die neue Nachricht an.', hint:'Der rote Punkt zeigt: 1 neue Nachricht.' },
+        { t:'Öffne das Modul "Aufgaben" und tippe die Aufgabe "Plakat Vulkane" an.', hint:'Links im Menü.' },
+        { t:'Gib dein Plakat ab: "Abgabe hochladen" und die richtige Datei wählen.', hint:'Welche Datei gehört wohl zur Aufgabe?' }
+      ] },
+    { id:'pass', type:'passsim', e:'🔑', t:'Passwort-Werkstatt', sub:'Baue ein Passwort, das hält',
+      intro:'Der Passwort-Prüfer zeigt dir live, wie stark ein Passwort ist. Wichtig: Übe hier nur mit Fantasie-Passwörtern, nie mit deinem echten!',
+      missions:[
+        { t:'Teste das beliebteste Passwort der Welt: Tippe 123456 ein und schau, was passiert.', hint:'' },
+        { t:'Die Merksatz-Methode: "Ich esse 2 Brötchen am Morgen!" - Nimm von jedem Wort den ersten Buchstaben. Tippe das Ergebnis ein.', hint:'I - e - 2 - B - a - M und das ! am Ende.' },
+        { t:'Baue jetzt dein eigenes Fantasie-Passwort mit der Merksatz-Methode. Der Prüfer muss STARK anzeigen.', hint:'Mindestens 8 Zeichen, große und kleine Buchstaben, eine Zahl. Nicht dein echtes Passwort!' }
+      ] },
+    { id:'fake', profi:true, type:'safsim', variant:'fake', e:'⭐', t:'Profi: Fake-Detektiv', sub:'Entlarve Tricks im Netz',
+      intro:'Profi-Mission im Übungs-Browser: Drei fiese Tricks warten auf dich. Lass dich nicht reinlegen!',
+      missions:[
+        { t:'Diese Seite sieht aus wie die Tagesschau. Prüfe die Adresse oben genau. Fake erkannt? Schließe den Tab (✕)!', hint:'Die echte Adresse wäre tagesschau.de - was steht da wirklich?' },
+        { t:'Ein Fenster will deine Handynummer. Gib NICHTS ein. Tippe auf "Schließen".', hint:'Seriöse Seiten verlangen nie deine Nummer, damit du weiterlesen darfst.' },
+        { t:'Jetzt zur echten Seite: Tippe "tagesschau.de" in die Adressleiste.', hint:'' }
+      ] }
+  ]},
+
+/* ── Station 4 · MT3 S1 ─────────────────────────────────── */
+{ id:'s4', grp:3, e:'🎤', t:'Präsentieren digital', sub:'Keynote',
+  badge:{ t:'Folien-Meister', e:'🎬' },
+  mods:[
+    { id:'keynote', type:'keysim', e:'🎬', t:'Keynote-Training', sub:'Baue deine erste Präsentation',
+      intro:'Übungs-Keynote: Baue Schritt für Schritt eine Mini-Präsentation. Danach baust du deine echte in der Keynote-App.',
+      missions:[
+        { t:'Wähle eine Vorlage für deine Präsentation.', hint:'Zum Start ist eine schlichte Vorlage am besten.' },
+        { t:'Tippe auf die Titelfolie und schreibe dein Thema hinein.', hint:'Zum Beispiel: Mein Lieblingshobby.' },
+        { t:'Füge eine neue Folie hinzu: Tippe auf "＋ Folie".', hint:'' },
+        { t:'Füge auf der neuen Folie ein Bild ein: Tippe auf "Bild".', hint:'' },
+        { t:'Stelle einen Übergang ein. Denk dran: dezent und für alle Folien gleich.', hint:'Welcher Übergang lenkt wohl am wenigsten ab?' },
+        { t:'Spiele deine Präsentation ab (▶) und tippe dich bis zum Ende durch.', hint:'' }
+      ] },
+    { id:'klinik', type:'fixsim', variant:'folien', e:'🩹', t:'Folien-Klinik', sub:'Rette vier kaputte Folien',
+      intro:'Diese Folien hat jemand richtig verhauen. Repariere sie! So lernst du nebenbei, was eine gute Folie ausmacht.',
+      missions:[
+        { t:'Patient 1: Viel zu viel Text! Tippe die Laber-Sätze an und lösche sie, bis nur die 3 wichtigsten Stichpunkte übrig sind.', hint:'Auf eine Folie gehören Stichpunkte, keine Aufsätze.' },
+        { t:'Patient 2: Winzige Schrift! Ziehe den Regler, bis die Schrift groß genug ist (mindestens 24).', hint:'Auch die letzte Reihe muss es lesen können.' },
+        { t:'Patient 3: Gelbe Schrift auf weißem Grund! Wähle eine Farbe, die man wirklich lesen kann.', hint:'Dunkle Schrift auf hellem Grund.' },
+        { t:'Patient 4: Effekt-Chaos! Tippe die Übergänge an und stelle für ALLE Folien "Sanft" ein.', hint:'Ein dezenter Übergang für alle. Weniger ist mehr.' }
+      ] },
+    { id:'regie', profi:true, type:'keysim', variant:'profi', e:'⭐', t:'Profi: Folien-Regie', sub:'Ordnen, duplizieren, aufräumen',
+      intro:'Profi-Mission: Die Präsentation ist fast fertig, aber die Folien sind durcheinander. Bring Ordnung rein!',
+      missions:[
+        { t:'Die Folie "Schluss" steht falsch: Ziehe sie ganz nach unten (gedrückt halten und ziehen).', hint:'Der Schluss kommt logisch ans Ende.' },
+        { t:'Dupliziere die Folie "Mein Hobby": Antippen, dann "Duplizieren".', hint:'Duplizieren spart Zeit: Layout bleibt, nur der Inhalt ändert sich.' },
+        { t:'Lösche die leere Folie: Antippen, dann "Löschen".', hint:'' }
+      ] }
+  ]},
+
+/* ── Station 5 · MT3 S2 ─────────────────────────────────── */
+{ id:'s5', grp:3, e:'✍️', t:'Schreiben und gestalten', sub:'Pages und PDF',
+  badge:{ t:'Text-Designer', e:'📝' },
+  mods:[
+    { id:'pages', type:'pagsim', e:'📄', t:'Pages-Training', sub:'Vom leeren Blatt zum PDF',
+      intro:'Übungs-Pages: Baue ein kleines Dokument und exportiere es als PDF. Danach kannst du es in der echten Pages-App.',
+      missions:[
+        { t:'Schreibe die Überschrift: Tippe auf "Titel eingeben".', hint:'Zum Beispiel: Steckbrief.' },
+        { t:'Mach die Überschrift groß: Tippe sie an, dann auf den Pinsel und wähle den Stil "Titel".', hint:'Erst antippen, dann Pinsel.' },
+        { t:'Im Text steckt ein wichtiges Wort: Tippe "Fußball" an und mach es fett (B).', hint:'Erst das Wort antippen, dann B.' },
+        { t:'Füge eine Aufzählungsliste ein: Tippe auf "Liste".', hint:'' },
+        { t:'Füge ein Bild ein: Tippe auf ＋ und wähle ein Foto.', hint:'' },
+        { t:'Exportiere als PDF: Teilen (Pfeil), "Exportieren als PDF", dann in Schule > Deutsch sichern.', hint:'' }
+      ] },
+    { id:'klinik', type:'fixsim', variant:'text', e:'🩹', t:'Text-Klinik', sub:'Rette drei kaputte Texte',
+      intro:'Diese Texte tun beim Lesen weh. Repariere sie - danach weißt du für immer, wie gute Texte aussehen.',
+      missions:[
+        { t:'Patient 1: DER TEXT SCHREIT! Tippe auf "Aa", um normale Groß- und Kleinschreibung einzuschalten.', hint:'Nur Großbuchstaben wirken wie Schreien und lesen sich schwer.' },
+        { t:'Patient 2: Eine Textwand! Tippe auf die zwei ¶-Stellen, wo ein neuer Absatz anfangen soll.', hint:'Neues Thema = neuer Absatz.' },
+        { t:'Patient 3: Regenbogen-Text! Wähle EINE gut lesbare Farbe für den ganzen Text.', hint:'Bunt lenkt ab. Ruhig und dunkel liest sich am besten.' }
+      ] },
+    { id:'dokprofi', profi:true, type:'pagsim', variant:'profi', e:'⭐', t:'Profi: Dokument-Profi', sub:'Tabelle, Seitenzahlen, Word',
+      intro:'Profi-Mission: Diese drei Handgriffe machen aus deinem Text ein Dokument wie gedruckt.',
+      missions:[
+        { t:'Füge eine Tabelle ein: Tippe auf ＋, dann "Tabelle".', hint:'Tabellen sind perfekt für Stundenpläne.' },
+        { t:'Schalte die Seitenzahlen ein: Drei-Punkte-Menü (···), dann "Seitenzahlen".', hint:'' },
+        { t:'Exportiere dein Dokument zusätzlich als Word-Datei: Teilen, "Exportieren als Word".', hint:'Word kann fast jeder Computer öffnen.' }
+      ] }
+  ]},
+
+/* ── Station 6 · MT3 S3 ─────────────────────────────────── */
+{ id:'s6', grp:3, e:'🧰', t:'Mein iPad als Lernwerkzeug', sub:'Scanner, Split View, Widgets',
+  badge:{ t:'Workflow-Champion', e:'🚀' },
+  mods:[
+    { id:'scan', type:'scansim', e:'📠', t:'Scanner-Training', sub:'Aus Papier wird ein sauberes PDF',
+      intro:'Übungs-Scanner: Verwandle ein Arbeitsblatt in ein sauberes PDF. Genau so geht es nachher in der echten Notizen-App.',
+      missions:[
+        { t:'Erstelle eine neue Notiz: Tippe auf "Neue Notiz".', hint:'' },
+        { t:'Starte den Scanner: Kamera-Symbol, dann "Dokumente scannen".', hint:'' },
+        { t:'Richte den Scan aus: Ziehe die 4 blauen Punkte genau auf die Ecken des Blattes. Dann "Scan behalten".', hint:'Je genauer die Ecken, desto besser das PDF.' },
+        { t:'Sichere den Scan: Teilen, "In Dateien sichern", dann Schule > Mathe.', hint:'' }
+      ] },
+    { id:'split', type:'splitsim', e:'🪟', t:'Split-View-Training', sub:'Zwei Apps gleichzeitig',
+      intro:'Mit Split View kannst du nachschlagen UND mitschreiben - zwei Apps nebeneinander. Der Trick sind die drei Punkte oben.',
+      missions:[
+        { t:'Öffne Safari.', hint:'' },
+        { t:'Tippe oben auf die drei Punkte (···) und wähle "Split View".', hint:'Die drei Punkte sind der Schlüssel zu Split View.' },
+        { t:'Wähle GoodNotes als zweite App.', hint:'' },
+        { t:'Mach beide Apps gleich groß: Ziehe die graue Trennlinie in die Mitte.', hint:'Die Linie zwischen den Apps anfassen und ziehen.' }
+      ] },
+    { id:'widgets', profi:true, type:'homesim', variant:'widget', e:'⭐', t:'Profi: Widget-Werkstatt', sub:'Dein Home-Bildschirm, dein Cockpit',
+      intro:'Profi-Mission: Widgets zeigen dir Infos direkt auf dem Home-Bildschirm, ohne dass du eine App öffnen musst.',
+      missions:[
+        { t:'Halte eine freie Stelle auf dem Home-Bildschirm gedrückt, bis die Apps wackeln.', hint:'Eine Stelle OHNE App-Symbol, zum Beispiel unten.' },
+        { t:'Tippe oben links auf ＋ und wähle das Kalender-Widget. Dann "Widget hinzufügen".', hint:'' },
+        { t:'Tippe oben rechts auf "Fertig".', hint:'' }
+      ] }
+  ]}
+];
+
+function station(id){ return STATIONS.find(s => s.id === id); }
+function mod(st, mid){ return station(st).mods.find(m => m.id === mid); }
+
+/* ============================================================
+   Gesten-Training: alle 8 Gesten werden von der App erkannt,
+   auch Home-Geste und App-Switcher (auf dem Übungsfeld).
+   ============================================================ */
+const GESTEN = [
+  { id:'tap',      name:'Tippen',            icon:'👆', hint:'Tippe einmal auf diese Fläche',                 desc:'So öffnest du eine App.' },
+  { id:'dbl',      name:'Doppeltippen',       icon:'👆👆', hint:'Tippe zweimal schnell hintereinander',        desc:'Markiert Text oder zoomt hinein.' },
+  { id:'swipe',    name:'Wischen zur Seite',  icon:'👉', hint:'Wische mit dem Finger nach links oder rechts', desc:'Wechselt zwischen Seiten.' },
+  { id:'swipeup',  name:'Nach oben wischen',  icon:'👍', hint:'Wische auf der Fläche nach oben',              desc:'Schließt eine App in der Übersicht.' },
+  { id:'scroll',   name:'Scrollen',           icon:'📜', hint:'Scrolle die Liste bis ganz nach unten',        desc:'Bewegt dich durch lange Seiten.' },
+  { id:'pinch',    name:'Zoomen',             icon:'🔍', hint:'Ziehe mit zwei Fingern auseinander',           desc:'Vergrößert Fotos, Karten und Texte.' },
+  { id:'home',     name:'Home-Geste',         icon:'🏠', hint:'Wische vom unteren Rand nach oben',            desc:'Bringt dich aus jeder App zurück zum Home-Bildschirm.', sys:true },
+  { id:'switcher', name:'App-Switcher',       icon:'🗂️', hint:'Wische von unten nach oben und halte kurz an', desc:'Zeigt alle offenen Apps nebeneinander. Wischen, kurz anhalten, dann loslassen.', sys:true }
+];
+const gestenTotal = GESTEN.length;   // 8
+
+/* ============================================================
+   Fortschritts-Logik
+   ============================================================ */
+function modState(st, m){ return S.m[st + '_' + m.id] || {}; }
+function modDone(st, m){
+  const x = modState(st, m);
+  if (m.type === 'gesten') return (x.done || []).length >= gestenTotal;
+  return typeof x.mi === 'number' && x.mi >= m.missions.length;
+}
+function modStatus(st, m){
+  if (modDone(st, m)) return '✓ fertig';
+  const x = modState(st, m);
+  if (m.type === 'gesten') return (x.done || []).length + '/' + gestenTotal;
+  return Math.min(x.mi || 0, m.missions.length) + '/' + m.missions.length;
+}
+function stPct(stDef){
+  const pflicht = stDef.mods.filter(m => !m.profi);
+  const d = pflicht.filter(m => modDone(stDef.id, m)).length;
+  return Math.round(100 * d / pflicht.length);
+}
+function stComplete(stDef){ return stDef.mods.filter(m => !m.profi).every(m => modDone(stDef.id, m)); }
+function stProfi(stDef){
+  const p = stDef.mods.find(m => m.profi);
+  return !!p && modDone(stDef.id, p);
+}
+function profiCount(){ return STATIONS.filter(stProfi).length; }
+function allComplete(){ return STATIONS.every(stComplete); }
+
+/* ============================================================
+   Fortschritts-Code
+
+   Warum: Zwischen Methodentraining 2 (Februar) und 3 (Mai) liegen
+   drei Monate. Der Browser darf lokale Daten in dieser Zeit löschen.
+   Ohne Absicherung wären im Mai alle Abzeichen aus dem Februar weg
+   und niemand bekäme die Urkunde. Deshalb zeigt die App einen kurzen
+   Code: aufs Arbeitsblatt schreiben, im Mai einmal eintippen, fertig.
+
+   Aufbau: 12 Bit Fortschritt (pro Station 1 Bit "geschafft" und
+   1 Bit "Profi-Stern"), dazu 8 Bit Prüfsumme. Zusammen 20 Bit,
+   das sind genau 4 Zeichen. Das Alphabet enthält kein I, O, 0
+   und 1, damit beim Abschreiben nichts verwechselt wird. Die
+   Prüfsumme fängt Tippfehler ab, sonst würde ein verrutschtes
+   Zeichen stillschweigend falschen Fortschritt einspielen.
+   ============================================================ */
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // 32 Zeichen, ohne I O 0 1
+/* Prüfsumme mit guter Durchmischung: ein einzelnes falsch abgeschriebenes
+   Zeichen wird in 99,96 % der Fälle erkannt, ein Zahlendreher in 99,7 %.
+   Eine einfache Rechnung wie (v * 37) reicht dafür nicht, sie lässt
+   jeden achten Tippfehler durch (nachgemessen über alle 4096 Codes). */
+function codeSum(v){
+  let h = 0xA5;
+  for (let i = 0; i < 3; i++){            // die 12 Bit in drei Vierergruppen
+    h ^= (v >> (4 * i)) & 0xF;
+    h = ((h * 41) + 7) & 0xFF;
+    h = ((h << 3) | (h >> 5)) & 0xFF;     // rotieren, damit sich Fehler ausbreiten
+  }
+  return h;
+}
+
+function codeMake(){
+  let v = 0;
+  STATIONS.forEach((st, i) => {
+    if (stComplete(st)) v |= 1 << (2 * i);
+    if (stProfi(st))    v |= 1 << (2 * i + 1);
+  });
+  let n = v * 256 + codeSum(v);
+  let s = '';
+  for (let i = 0; i < 4; i++){ s = CODE_ABC[n % 32] + s; n = Math.floor(n / 32); }
+  return s;
+}
+
+/* Gibt den Fortschrittswert zurück oder null, wenn der Code nicht stimmt. */
+function codeParse(raw){
+  const t = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (t.length !== 4) return null;
+  let n = 0;
+  for (const c of t){
+    const i = CODE_ABC.indexOf(c);
+    if (i < 0) return null;
+    n = n * 32 + i;
+  }
+  const v = Math.floor(n / 256);
+  if (codeSum(v) !== (n % 256)) return null;
+  return v;
+}
+
+/* Einlösen: fügt nur hinzu. Vorhandener Fortschritt wird nie gelöscht,
+   damit ein alter Code niemanden zurückwirft. */
+function codeApply(v){
+  let neu = 0;
+  STATIONS.forEach((st, i) => {
+    const wantSt = !!(v & (1 << (2 * i)));
+    const wantPr = !!(v & (1 << (2 * i + 1)));
+    st.mods.forEach(m => {
+      if (m.profi ? !wantPr : !wantSt) return;
+      if (modDone(st.id, m)) return;
+      const x = MS(st.id + '_' + m.id);
+      if (m.type === 'gesten') x.done = GESTEN.map(g => g.id);
+      else x.mi = m.missions.length;
+      neu++;
+    });
+  });
+  if (neu) saveS();
+  return neu;
+}
+
+let CODEMSG = null;   // kurze Rückmeldung nach dem Einlösen
+
+function ring(pct, size){
+  size = size || 52;
+  const r = (size/2) - 5, c = 2 * Math.PI * r;
+  const off = c - (c * pct / 100);
+  return '<div class="ringwrap" style="width:'+size+'px;height:'+size+'px">' +
+    '<svg width="'+size+'" height="'+size+'">' +
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="#E1E9F2" stroke-width="6"/>' +
+    '<circle cx="'+(size/2)+'" cy="'+(size/2)+'" r="'+r+'" fill="none" stroke="'+(pct>=100?'#2E8540':'#2E75B6')+'" stroke-width="6" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/>' +
+    '</svg><div class="pct">'+(pct>=100?'✓':pct+'%')+'</div></div>';
+}
+
+/* ============================================================
+   Views: Hub + Station
+   ============================================================ */
+function topbar(title, sub, backFn){
+  return '<div class="top">' +
+    (backFn ? '<button class="back" onclick="'+backFn+'" aria-label="Zurück">←</button>' : '') +
+    '<div><h1>'+title+'</h1>' + (sub ? '<div class="sub">'+sub+'</div>' : '') + '</div></div>';
+}
+
+function viewHub(){
+  let h = '<div class="top"><div><h1 onclick="App.secretTap()">🚀 iPad-Führerschein</h1>' +
+          '<div class="sub">Methodentraining Jahrgang 7</div></div></div>';
+  let grp = 0;
+  STATIONS.forEach((st, i) => {
+    if (st.grp !== grp){
+      grp = st.grp;
+      h += '<div class="grouplabel">' + (grp === 2
+        ? 'Methodentraining 2 · Februar · iPad-Grundlagen'
+        : 'Methodentraining 3 · Mai · Apps und Praxis') + '</div>';
+    }
+    h += '<div class="card"><button class="stationcard g'+st.grp+'" onclick="App.goStation(\''+st.id+'\')">' +
+         '<div class="emoji">'+st.e+'</div><div class="info"><b>'+(i+1)+'. '+st.t+(stProfi(st)?' ⭐':'')+'</b>' +
+         '<span>'+st.sub+'</span></div>' + ring(stPct(st)) + '</button></div>';
+  });
+  if (allComplete()){
+    h += '<div class="card" style="background:var(--okbg)"><button class="stationcard" onclick="App.goZert()">' +
+         '<div class="emoji" style="background:#fff">🎓</div><div class="info"><b>Dein iPad-Führerschein</b>' +
+         '<span>Alle 6 Stationen geschafft! Hol dir deine Urkunde.</span></div><span class="modstate done">→</span></button></div>';
+  }
+  h += '<button class="linkbtn" onclick="App.goCode()">🔑 Fortschritts-Code</button>';
+  h += '<div class="footer">Methodentraining iPad Jg. 7 · Dein Fortschritt bleibt auf diesem iPad</div>';
+  return h;
+}
+
+function viewStation(){
+  const st = station(S.st);
+  const nr = STATIONS.indexOf(st) + 1;
+  let h = topbar(st.e + ' ' + st.t, 'Station ' + nr + ' · Methodentraining ' + st.grp, 'App.goHub()');
+  st.mods.forEach(m => {
+    const done = modDone(st.id, m);
+    h += '<div class="card"><button class="modcard g'+st.grp+(m.profi?' profi':'')+'" onclick="App.goMod(\''+m.id+'\')">' +
+         '<div class="emoji">'+m.e+'</div><div class="info"><b>'+m.t+'</b><span>'+m.sub+'</span></div>' +
+         '<span class="modstate'+(done?' done':'')+'">'+modStatus(st.id, m)+'</span></button></div>';
+  });
+  if (stComplete(st)){
+    h += '<div class="card" style="background:var(--okbg)"><button class="modcard" onclick="App.goBadge()">' +
+         '<div class="emoji" style="background:#fff">'+st.badge.e+'</div><div class="info"><b>Station geschafft!</b>' +
+         '<span>Hol dir dein Abzeichen "'+st.badge.t+'"</span></div><span class="modstate done">→</span></button></div>';
+  }
+  return h;
+}
+
+/* ---- Engine: Gesten-Training ---- */
+function nextGesteIdx(x){
+  for (let i = 0; i < GESTEN.length; i++)
+    if (!(x.done || []).includes(GESTEN[i].id)) return i;
+  return -1;
+}
+function viewGesten(m){
+  const x = MS(mkey()); if (!x.done) x.done = [];
+  let h = topbar(m.e + ' ' + m.t, m.sub, 'App.goStation(\''+S.st+'\')');
+  const idx = nextGesteIdx(x);
+
+  h += '<div class="gprog">';
+  GESTEN.forEach((g, i) => {
+    const done = x.done.includes(g.id);
+    const cur = (idx >= 0 && i === idx);
+    h += '<div class="gdot'+(done?' done':cur?' cur':'')+'"></div>';
+  });
+  h += '</div>';
+
+  if (idx >= 0){
+    const g = GESTEN[idx];
+    h += '<div class="gtitle">'+g.icon+' '+g.name+'</div><div class="gdesc">'+g.desc+'</div>';
+    if (g.id === 'scroll'){
+      let items = '';
+      for (let i = 1; i <= 14; i++) items += '<div class="item">Zeile '+i+' von 15 ...</div>';
+      items += '<div class="item">🎯 Geschafft! Du bist unten angekommen.</div>';
+      h += '<div class="scrollbox" id="scrollbox">'+items+'</div>';
+    } else if (g.sys){
+      h += '<div class="pad sys" id="pad">' +
+           '<div class="fakeapp"><b>📓 Notizen</b><div class="fl"></div><div class="fl"></div><div class="fl" style="width:60%"></div></div>' +
+           '<div class="hint" id="padhint">'+g.hint+'</div><div class="homebar"></div></div>';
+    } else {
+      h += '<div class="pad" id="pad"><div class="bigicon" id="padicon">'+g.icon+'</div>' +
+           '<div class="hint" id="padhint">'+g.hint+'</div></div>';
+    }
+    h += '<button class="linkbtn" onclick="App.gesteSkip(\''+g.id+'\')">Klappt gerade nicht? Überspringen</button>';
+  } else {
+    h += '<div class="card big"><div class="icon">🎉</div><h2>Alle 8 Gesten gemeistert!</h2>' +
+         '<p>Du bedienst dein iPad jetzt wie ein Profi. Zeig die Home-Geste ruhig mal am echten iPad!</p>' +
+         '<button class="btn ok" onclick="App.goStation(\''+S.st+'\')">Zurück zur Station</button></div>';
+  }
+  return h;
+}
+
+/* ============================================================
+   Simulator-Gerüst: Auftragszeile, Kopf, Abschluss, Ordner-Wahl
+   ============================================================ */
+function missionBar(m, x){
+  if (x.mi >= m.missions.length)
+    return '<div class="mission ok">✅ Alle Aufträge geschafft!</div>';
+  const cur = m.missions[x.mi];
+  return '<div class="mission" id="missionbar">Auftrag ' + (x.mi + 1) + ' von ' + m.missions.length + ': ' + cur.t +
+    (cur.hint ? '<br><small style="font-weight:400">💡 ' + cur.hint + '</small>' : '') + '</div>';
+}
+function simHead(m){
+  let h = topbar(m.e + ' ' + m.t, m.sub, 'App.goStation(\'' + S.st + '\')');
+  if (m.intro) h += '<div class="card"><p style="font-size:15px;line-height:1.5;color:var(--muted)">' + m.intro + '</p></div>';
+  return h;
+}
+function simFooter(m, x){
+  if (x.mi < m.missions.length) return '';
+  return '<div class="card big" style="margin-top:14px"><div class="icon">🎉</div><h2>Training gemeistert!</h2>' +
+    '<p>Jetzt kannst du es auch am echten iPad. Dein Arbeitsblatt sagt dir, wie es weitergeht.</p>' +
+    '<button class="btn ok" onclick="App.goStation(\'' + S.st + '\')">Zurück zur Station</button></div>';
+}
+
+/* Ordner-Auswahl beim Sichern (gemeinsam für Kamera, Pages, Scanner) */
+const PICK_TREE = { name:'Auf diesem iPad', ch:[ { name:'Schule', ch:[ { name:'Mathe', ch:[] }, { name:'Englisch', ch:[] }, { name:'Deutsch', ch:[] } ] } ] };
+function fpickHtml(){
+  const P = App._pk;
+  let d = PICK_TREE;
+  P.cwd.forEach(n => { d = d.ch.find(c => c.name === n) || d; });
+  let h = '<div class="simdlg"><div class="box"><b>📁 Sichern unter:</b>' +
+    '<div class="crumb" style="border:none;padding:6px 0">📍 ' + ['Auf diesem iPad'].concat(P.cwd).join(' › ') + '</div>';
+  if (P.cwd.length) h += '<button class="btn ghost" style="text-align:left" onclick="App.fpBack()">‹ Zurück</button>';
+  d.ch.forEach(c => {
+    h += '<button class="btn ghost" style="text-align:left" onclick="App.fpEnter(\'' + c.name + '\')">📁 ' + c.name + ' ›</button>';
+  });
+  h += '<button class="btn" onclick="App.fpOk()">Hier sichern</button>' +
+       '<button class="linkbtn" onclick="App.fpCancel()">Abbrechen</button></div></div>';
+  return h;
+}
+
+/* ============================================================
+   Engine: Einstellungen-Simulator (Standard + Profi-Variante
+   "hilfen" mit Bedienungshilfen)
+   ============================================================ */
+function viewSetsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._ss) App._ss = { screen:'root', b:40, v:20, ts:100, sprich:false };
+  const T = App._ss;
+  let scr = '';
+  function row(icon, iconBg, label, action, right){
+    return '<button class="setrow" onclick="' + action + '"><span class="si" style="background:' + iconBg + '">' + icon + '</span>' +
+      label + (right || '<span class="chev">›</span>') + '</button>';
+  }
+  if (T.screen === 'root'){
+    scr = row('📶', '#3B82F6', 'WLAN', "App.ssGo('wlan')", '<span class="val">Schulnetz</span><span class="chev">›</span>') +
+          row('☀️', '#F59E0B', 'Anzeige und Helligkeit', "App.ssGo('anzeige')") +
+          row('🔊', '#EF4444', 'Töne', "App.ssGo('toene')") +
+          row('⚙️', '#6B7280', 'Allgemein', "App.ssGo('allg')") +
+          row('♿', '#10B981', 'Bedienungshilfen', "App.ssGo('bh')");
+  } else if (T.screen === 'wlan'){
+    scr = row('‹', '#94A3B8', 'Einstellungen', "App.ssGo('root')", '<span></span>') +
+          row('📶', '#3B82F6', 'Schulnetz', 'App.ssWlanTap()', '<span class="val">✓ verbunden</span>') +
+          row('🔒', '#94A3B8', 'Nachbar-WLAN', 'void(0)', '<span class="val">gesperrt</span>');
+  } else if (T.screen === 'anzeige' || T.screen === 'toene'){
+    const isB = T.screen === 'anzeige';
+    scr = row('‹', '#94A3B8', 'Einstellungen', "App.ssGo('root')", '<span></span>') +
+      '<div class="setslider"><b>' + (isB ? '☀️ Helligkeit' : '🔊 Lautstärke') + '</b>' +
+      '<input type="range" min="0" max="100" value="' + (isB ? T.b : T.v) + '"' +
+      ' oninput="App.ssLive(this.value, ' + isB + ')" onchange="App.ssSet(this.value, ' + isB + ')">' +
+      '<div class="pctval" id="pctval">' + (isB ? T.b : T.v) + '%</div></div>';
+  } else if (T.screen === 'allg'){
+    scr = row('‹', '#94A3B8', 'Einstellungen', "App.ssGo('root')", '<span></span>') +
+          row('ℹ️', '#6B7280', 'Info', "App.ssGo('info')") +
+          row('🔄', '#6B7280', 'Softwareupdate', 'void(0)') +
+          row('⌨️', '#6B7280', 'Tastatur', 'void(0)');
+  } else if (T.screen === 'info'){
+    scr = row('‹', '#94A3B8', 'Allgemein', "App.ssGo('allg')", '<span></span>') +
+          row('🏷️', '#3B82F6', 'Name', 'App.ssNameTap()', '<span class="val">iPad von Alex</span>') +
+          row('📱', '#94A3B8', 'Modell', 'void(0)', '<span class="val">iPad (10. Gen.)</span>') +
+          row('💾', '#94A3B8', 'Speicher', 'void(0)', '<span class="val">64 GB</span>');
+  } else if (T.screen === 'bh'){
+    scr = row('‹', '#94A3B8', 'Einstellungen', "App.ssGo('root')", '<span></span>') +
+          row('🔠', '#3B82F6', 'Anzeige und Textgröße', "App.ssGo('bhtext')") +
+          row('🗣️', '#10B981', 'Gesprochene Inhalte', "App.ssGo('bhsprich')") +
+          row('🔍', '#6B7280', 'Zoom', 'void(0)');
+  } else if (T.screen === 'bhtext'){
+    scr = row('‹', '#94A3B8', 'Bedienungshilfen', "App.ssGo('bh')", '<span></span>') +
+      '<div class="setslider"><b>🔠 Textgröße</b>' +
+      '<input type="range" min="100" max="200" step="10" value="' + T.ts + '"' +
+      ' oninput="App.ssTextLive(this.value)" onchange="App.ssText(this.value)">' +
+      '<div class="pctval" id="pctval">' + T.ts + '%</div>' +
+      '<p id="tsdemo" style="margin-top:10px;font-size:' + Math.round(14 * T.ts / 100) + 'px">So groß ist dein Text gerade.</p></div>';
+  } else if (T.screen === 'bhsprich'){
+    scr = row('‹', '#94A3B8', 'Bedienungshilfen', "App.ssGo('bh')", '<span></span>') +
+      '<button class="setrow" onclick="App.ssSprich()"><span class="si" style="background:#10B981">🗣️</span>' +
+      'Auswahl sprechen<span class="sw' + (T.sprich ? ' on' : '') + '" style="margin-left:auto"></span></button>';
+  }
+  return simHead(m) +
+    '<div class="sim">' + missionBar(m, x) + '<div class="setsim">' + scr + '</div></div>' +
+    simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Kontrollzentrum-Simulator
+   ============================================================ */
+function viewCcsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._cc) App._cc = { open:false, b:35, vol:45, moon:false, flug:false };
+  const T = App._cc;
+  let inner = '<div class="ccsim" id="ccscr">' +
+    '<div class="ccstatus">📶 WLAN &nbsp; 🔋 82 %</div>' +
+    '<div class="ccapps">📓 🧭 📷 📄<br>🗂️ 🎬 📊 ⏰</div>';
+  if (T.open){
+    inner += '<div class="ccpanel" id="ccpanel">' +
+      '<div class="ccslider" id="ccb"><div class="fill" style="height:' + T.b + '%"></div><div class="ic">☀️</div></div>' +
+      '<div class="ccslider" id="ccv"><div class="fill" style="height:' + T.vol + '%"></div><div class="ic">🔊</div></div>' +
+      '<div class="cctiles">' +
+      '<button class="cctile on" onclick="App.ccWifi()">📶</button>' +
+      '<button class="cctile' + (T.flug ? ' warn' : '') + '" onclick="App.ccFlug()">✈️</button>' +
+      '<button class="cctile' + (T.moon ? ' moonon' : '') + '" onclick="App.ccMoon()">🌙</button>' +
+      '<button class="cctile" onclick="void(0)">🔒</button>' +
+      '</div></div>';
+  }
+  inner += '</div>';
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Home-Bildschirm-Simulator
+   (Standard + Profi-Variante "widget")
+   ============================================================ */
+const HS_APPS = [
+  { id:'safari', n:'Safari', e:'🧭', p:0 }, { id:'dateienapp', n:'Dateien', e:'🗂️', p:0 },
+  { id:'kamera', n:'Kamera', e:'📷', p:0 }, { id:'mail', n:'Mail', e:'✉️', p:0 },
+  { id:'fotos', n:'Fotos', e:'🌄', p:0 }, { id:'uhr', n:'Uhr', e:'⏰', p:0 },
+  { id:'kalender', n:'Kalender', e:'📅', p:0 }, { id:'pages', n:'Pages', e:'📄', p:0 },
+  { id:'goodnotes', n:'GoodNotes', e:'📓', p:1 }, { id:'keynote', n:'Keynote', e:'🎬', p:1 },
+  { id:'numbers', n:'Numbers', e:'📊', p:1 }, { id:'rechner', n:'Rechner', e:'🧮', p:1 },
+  { id:'ueber', n:'Übersetzen', e:'🌐', p:1 }, { id:'karten', n:'Karten', e:'🗺️', p:1 }
+];
+const HS_DOCK_BASE = [ { id:'iserv', n:'IServ', e:'🎓' }, { id:'notizenapp', n:'Notizen', e:'📝' } ];
+
+function appIconHtml(a, extra, inDock){
+  return '<button class="appicon' + (extra || '') + '" id="hs_' + a.id + '"' +
+    ' onpointerdown="App.hsDown(event, \'' + a.id + '\')" onclick="App.hsOpen(\'' + a.id + '\')">' +
+    '<span class="ai">' + a.e + '</span>' + (inDock ? '' : '<span class="an">' + a.n + '</span>') + '</button>';
+}
+function viewHomesim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (m.variant === 'widget') return viewWidgetsim(m, x);
+  if (!App._hs) App._hs = { page: 0, dock: HS_DOCK_BASE.map(a => a.id).concat(x.mi > 1 ? ['pages'] : []), spot: false, spotQ: '', selected: null, switcher: false, cards: ['safari','rechner','goodnotes'] };
+  const T = App._hs;
+  let inner = '';
+  if (T.switcher){
+    inner = '<div class="switcher" id="hsswitch">' +
+      T.cards.map(id => {
+        const a = HS_APPS.find(v => v.id === id);
+        return '<div class="taskcard" id="hscard_' + id + '" onpointerdown="App.hsCardDown(event, \'' + id + '\')">' +
+          a.e + '<span class="tn">' + a.n + '</span></div>';
+      }).join('') +
+      '</div><button class="linkbtn" onclick="App.hsSwitchBack()">Zurück zum Home-Bildschirm</button>';
+  } else {
+    const gridApps = HS_APPS.filter(a => a.p === T.page && !T.dock.includes(a.id));
+    inner = '<div class="homescreen" id="hsscreen">' +
+      (T.spot ?
+        '<div class="spot"><input id="spotin" type="text" placeholder="Suchen ..." value="' + esc(T.spotQ) + '" oninput="App.hsSpotQ(this.value)">' +
+        '<div class="spotres">' +
+        (T.spotQ.length >= 1 ? HS_APPS.filter(a => a.n.toLowerCase().includes(T.spotQ.toLowerCase())).map(a =>
+          '<button class="appicon" onclick="App.hsSpotOpen(\'' + a.id + '\')"><span class="ai">' + a.e + '</span><span class="an">' + a.n + '</span></button>').join('') : '') +
+        '</div><button class="linkbtn" style="color:#fff" onclick="App.hsSpotClose()">Schließen</button></div>'
+      : '') +
+      '<div class="apps">' + gridApps.map(a => appIconHtml(a, T.selected === a.id ? ' wiggle' : '')).join('') + '</div>' +
+      '<div class="pagedots"><span class="' + (T.page === 0 ? 'on' : '') + '"></span><span class="' + (T.page === 1 ? 'on' : '') + '"></span></div>' +
+      '<div class="dock" id="hsdock" onclick="App.hsDockTap()">' +
+      T.dock.map(id => {
+        const a = HS_DOCK_BASE.find(v => v.id === id) || HS_APPS.find(v => v.id === id);
+        return '<button class="appicon"><span class="ai">' + a.e + '</span></button>';
+      }).join('') + '</div></div>';
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+function viewWidgetsim(m, x){
+  if (!App._hs) App._hs = { edit:false, gal:false, chosen:null, widget: x.mi >= 2, dock: HS_DOCK_BASE.map(a => a.id) };
+  const T = App._hs;
+  const gridApps = HS_APPS.filter(a => a.p === 0 && !T.dock.includes(a.id)).slice(0, 6);
+  let inner = '<div class="homescreen" id="hsscreen" style="min-height:380px">';
+  if (T.edit){
+    inner += '<button class="hsplus" onclick="App.wgGal()">＋</button>' +
+             '<button class="hsdone" onclick="App.wgDone()">Fertig</button>';
+  }
+  inner += '<div class="apps" style="padding-top:36px;min-height:250px">';
+  if (T.widget) inner += '<div class="widgettile' + (T.edit ? ' wiggleall' : '') + '"><b style="font-size:14px;color:var(--blue)">Kalender</b><span style="font-size:36px">📅</span><span style="font-size:11px;color:var(--muted)">Heute: Methodentraining</span></div>';
+  inner += gridApps.map(a => appIconHtml(a, T.edit ? ' wiggle' : '')).join('') + '</div>' +
+    '<div class="dock">' + T.dock.map(id => {
+      const a = HS_DOCK_BASE.find(v => v.id === id);
+      return '<button class="appicon"><span class="ai">' + a.e + '</span></button>';
+    }).join('') + '</div>';
+  if (T.gal){
+    inner += '<div class="wgal"><b style="color:#fff;display:block;margin-bottom:12px;font-size:16px">Widget auswählen</b>';
+    if (T.chosen === 'kalender'){
+      inner += '<div class="widgettile" style="margin:0 auto 12px;max-width:200px"><b style="font-size:14px;color:var(--blue)">Kalender</b><span style="font-size:36px">📅</span><span style="font-size:11px;color:var(--muted)">Heute: Methodentraining</span></div>' +
+        '<button class="btn" onclick="App.wgAdd()">Widget hinzufügen</button>';
+    } else {
+      inner += '<button class="wtile" onclick="App.wgPick(\'uhr\')"><span class="we">⏰</span>Uhr<br><small style="font-weight:400;color:var(--muted)">Zeigt die Uhrzeit</small></button>' +
+        '<button class="wtile" onclick="App.wgPick(\'kalender\')"><span class="we">📅</span>Kalender<br><small style="font-weight:400;color:var(--muted)">Zeigt deine Termine</small></button>' +
+        '<button class="wtile" onclick="App.wgPick(\'wetter\')"><span class="we">⛅</span>Wetter<br><small style="font-weight:400;color:var(--muted)">Zeigt das Wetter</small></button>';
+    }
+    inner += '<button class="linkbtn" style="color:#fff" onclick="App.wgClose()">Schließen</button></div>';
+  }
+  inner += '</div>';
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+function bindHomesim(){
+  const scr = document.getElementById('hsscreen');
+  if (!scr) return;
+  scr.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  let dx0 = 0, dy0 = 0, active = false, fromBottom = false;
+  scr.addEventListener('pointerdown', e => {
+    dx0 = e.clientX; dy0 = e.clientY; active = true;
+    const r = scr.getBoundingClientRect();
+    fromBottom = (e.clientY > r.bottom - r.height * 0.22);
+  });
+  scr.addEventListener('pointerup', e => {
+    if (!active) return; active = false;
+    const T = App._hs;
+    if (App._hsDragging) return;
+    const dx = e.clientX - dx0, dy = e.clientY - dy0;
+    if (Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx)){
+      if (dy > 0 && !T.spot){ T.spot = true; T.spotQ = ''; render(); const i = document.getElementById('spotin'); if (i) i.focus(); }
+      else if (dy < 0 && fromBottom){ T.switcher = true; render(); }
+    } else if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy)){
+      T.page = dx < 0 ? 1 : 0; render();
+    }
+  });
+}
+function bindWidgetsim(){
+  const scr = document.getElementById('hsscreen');
+  if (!scr) return;
+  scr.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  let t = null, sx = 0, sy = 0;
+  scr.addEventListener('pointerdown', e => {
+    if (e.target.closest('.appicon') || e.target.closest('.wgal') || e.target.closest('.hsplus') || e.target.closest('.hsdone') || e.target.closest('.widgettile')) return;
+    const T = App._hs;
+    if (T.edit || T.gal) return;
+    sx = e.clientX; sy = e.clientY;
+    clearTimeout(t);
+    t = setTimeout(() => {
+      T.edit = true;
+      const x = MS(mkey());
+      if (x.mi === 0) App.simOk(); else render();
+    }, 550);
+  });
+  scr.addEventListener('pointermove', e => {
+    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 14) clearTimeout(t);
+  });
+  scr.addEventListener('pointerup', () => clearTimeout(t));
+  scr.addEventListener('pointercancel', () => clearTimeout(t));
+}
+
+/* ============================================================
+   Engine: Dateien-Simulator (Standard + Profi-Variante "profi")
+   ============================================================ */
+function fsFile(id, name, e, tgt){ return { k:'f', id, name, e, tgt }; }
+function initFs(m, mi){
+  if (m.variant === 'profi'){
+    const root = { k:'d', name:'Auf diesem iPad', ch: [] };
+    root.ch.push({ k:'d', name:'Schule', fav: mi >= 2, ch: [
+      { k:'d', name:'Mathe', ch: [ fsFile('tafel2', '2027-02_Mathe_Tafelbild.jpg', '🖼️', null) ] },
+      { k:'d', name:'Englisch', ch: [] },
+      { k:'d', name:'Deutsch', ch: [] }
+    ]});
+    if (mi >= 1){
+      root.ch.push({ k:'d', name:'Fotos_Wandertag', ch: [
+        fsFile('strand', 'Strand mit Klasse 7.jpg', '🏖️', null),
+        fsFile('bus', 'Bus Abfahrt.jpg', '🚌', null)
+      ]});
+    } else {
+      root.ch.push({ k:'z', id:'zip', name:'Fotos_Wandertag.zip', e:'🗜️' });
+    }
+    return { root, cwd: [], dlg: null, q: '' };
+  }
+  const dateien = [
+    fsFile('tafel', 'Tafelbild Brüche.jpg', '🖼️', 'Mathe'),
+    fsFile('geo', 'AB Geometrie Scan.pdf', '📄', 'Mathe'),
+    fsFile('vok', 'Vokabeln Unit 3.pdf', '📄', 'Englisch'),
+    fsFile('erlk', 'Gedicht Erlkönig.pdf', '📄', 'Deutsch'),
+    fsFile('img', 'IMG_2041.jpg', '🖼️', null)
+  ];
+  const root = { k:'d', name:'Auf diesem iPad', ch: [] };
+  if (mi >= 1){
+    const schule = { k:'d', name:'Schule', ch: [] };
+    if (mi >= 2){
+      schule.ch.push({ k:'d', name:'Mathe', ch: [] }, { k:'d', name:'Englisch', ch: [] }, { k:'d', name:'Deutsch', ch: [] });
+    }
+    root.ch.push(schule);
+  }
+  dateien.forEach(f => {
+    if (mi >= 3 && f.tgt){
+      const schule = root.ch.find(c => c.name === 'Schule');
+      schule.ch.find(c => c.name === f.tgt).ch.push(f);
+    } else {
+      if (f.id === 'img' && mi >= 4) f.name = '2027-02_Mathe_Tafelbild.jpg';
+      root.ch.push(f);
+    }
+  });
+  return { root, cwd: [], dlg: null, q: '' };
+}
+function fsCwd(){
+  const T = App._fs;
+  let d = T.root;
+  T.cwd.forEach(n => { d = d.ch.find(c => c.k === 'd' && c.name === n) || d; });
+  return d;
+}
+function fsAllFolders(node, path, out){
+  (node.ch || []).forEach(c => {
+    if (c.k === 'd'){ out.push({ path: path.concat(c.name), name: c.name }); fsAllFolders(c, path.concat(c.name), out); }
+  });
+  return out;
+}
+function fsAllFiles(node, out){
+  (node.ch || []).forEach(c => { if (c.k === 'f') out.push(c); else if (c.k === 'd') fsAllFiles(c, out); });
+  return out;
+}
+function viewFilesim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._fs) App._fs = initFs(m, x.mi);
+  const T = App._fs;
+  const d = fsCwd();
+  let rows = '';
+  d.ch.filter(c => c.k === 'd').forEach(c => {
+    rows += '<button class="frow" onclick="App.fsEnter(\'' + esc(c.name) + '\')" onpointerdown="App.fsFoldDown(event, \'' + esc(c.name) + '\')"><span class="fi">📁</span>' + esc(c.name) +
+            (c.fav ? ' ⭐' : '') + '<small>' + c.ch.length + '</small></button>';
+  });
+  d.ch.filter(c => c.k === 'z').forEach(c => {
+    rows += '<button class="frow" onclick="App.fsZipTap()"><span class="fi">' + c.e + '</span>' + esc(c.name) + '</button>';
+  });
+  d.ch.filter(c => c.k === 'f').forEach(c => {
+    rows += '<button class="frow" onclick="App.fsFileTap(\'' + c.id + '\')"><span class="fi">' + c.e + '</span>' + esc(c.name) + '</button>';
+  });
+  if (!d.ch.length) rows = '<div style="padding:20px;color:var(--muted);font-size:14px;text-align:center">Dieser Ordner ist leer.</div>';
+
+  let dlg = '';
+  if (T.dlg === 'neu'){
+    dlg = '<div class="simdlg"><div class="box"><b>Neuer Ordner</b>' +
+      '<input id="fsin" type="text" placeholder="Name des Ordners">' +
+      '<button class="btn" onclick="App.fsNewOk()">Anlegen</button>' +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'datei'){
+    const f = fsAllFiles(T.root, []).find(v => v.id === T.dlgFile);
+    dlg = '<div class="simdlg"><div class="box"><b>' + f.e + ' ' + esc(f.name) + '</b>' +
+      '<button class="btn" onclick="App.fsDlgMove()">📦 Verschieben nach ...</button>' +
+      '<button class="btn ghost" onclick="App.fsDlgRen()">✏️ Umbenennen</button>' +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'move'){
+    const folders = fsAllFolders(T.root, [], []);
+    dlg = '<div class="simdlg"><div class="box"><b>Verschieben nach:</b>' +
+      folders.map(fo => '<button class="btn ghost" style="text-align:left" onclick="App.fsMoveTo(\'' + esc(fo.path.join('/')) + '\')">📁 ' +
+        '&nbsp;'.repeat((fo.path.length - 1) * 3) + esc(fo.name) + '</button>').join('') +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'ren'){
+    dlg = '<div class="simdlg"><div class="box"><b>Umbenennen</b>' +
+      '<p style="font-size:13px;color:var(--muted);margin-top:4px">Gute Namen: Datum_Fach_Thema</p>' +
+      '<input id="fsin" type="text" placeholder="2027-02_Mathe_Tafelbild">' +
+      '<button class="btn" onclick="App.fsRenOk()">Umbenennen</button>' +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'such'){
+    const treffer = T.q.length >= 2 ? fsAllFiles(T.root, []).filter(f => f.name.toLowerCase().includes(T.q.toLowerCase())) : [];
+    dlg = '<div class="simdlg"><div class="box"><b>🔍 Suchen</b>' +
+      '<input id="fsin" type="text" value="' + esc(T.q) + '" placeholder="Dateiname ..." oninput="App.fsSearchQ(this.value)">' +
+      treffer.map(f => '<button class="btn ghost" style="text-align:left" onclick="App.fsSearchOpen(\'' + f.id + '\')">' + f.e + ' ' + esc(f.name) + '</button>').join('') +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Schließen</button></div></div>';
+  } else if (T.dlg === 'zip'){
+    dlg = '<div class="simdlg"><div class="box"><b>🗜️ Fotos_Wandertag.zip</b>' +
+      '<p style="font-size:13px;color:var(--muted);margin-top:4px">Eine ZIP-Datei ist ein gepacktes Paket voller Dateien.</p>' +
+      '<button class="btn" onclick="App.fsZipOk()">📂 Entpacken</button>' +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'fold'){
+    dlg = '<div class="simdlg"><div class="box"><b>📁 ' + esc(T.dlgFold) + '</b>' +
+      '<button class="btn" onclick="App.fsFav()">⭐ Als Favorit sichern</button>' +
+      '<button class="btn ghost" onclick="App.fsDlgClose()">✏️ Umbenennen</button>' +
+      '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
+  }
+
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) +
+    '<div class="fsim"><div class="fbar">' +
+    (T.cwd.length ? '<button class="fbtn" onclick="App.fsBack()">‹ Zurück</button>' : '') +
+    '<button class="fbtn" onclick="App.fsDlgNew()">+ Ordner</button>' +
+    '<button class="fbtn" onclick="App.fsDlgSuch()">🔍 Suchen</button></div>' +
+    '<div class="crumb">📍 Auf diesem iPad' + T.cwd.map(n => ' › ' + esc(n)).join('') + '</div>' +
+    rows + dlg + '</div></div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Kamera-Simulator (Foto, Screenshot, Teilen-Weg)
+   ============================================================ */
+function viewFotosim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._ft){
+    App._ft = { scr: x.mi >= 4 ? 'saved' : (x.mi === 3 ? 'photo' : 'cam'),
+                tafel: x.mi >= 1, shot: x.mi >= 2, share:false, ren:false, name:'IMG_4711.jpg', hwTop:0, hwVol:0 };
+    if (x.mi === 3) App._pk = { open:true, cwd:[], exp:'Schule/Mathe', wrong:'Schau genau: Das Tafelbild ist aus Mathe. Also erst "Schule", dann "Mathe".', after: function(){ App._ft.scr = 'saved'; } };
+  }
+  const T = App._ft;
+  const tafel = '<div class="tafelgfx"><b>Brüche</b><br>1/2 + 1/4 = 3/4<br><small>Hausaufgabe: Buch S. 42</small></div>';
+  let inner = '';
+  if (T.scr === 'cam'){
+    inner = '<div class="camview"><div class="hwbar">' +
+      '<button class="hwbtn" onpointerdown="App.ftHw(\'top\')">⏻ Obere Taste</button>' +
+      '<button class="hwbtn" onpointerdown="App.ftHw(\'vol\')">🔊 Lauter</button></div>' +
+      '<div class="finder">' + tafel + '</div>' +
+      '<div class="cambar">' +
+      (T.tafel ? '<button class="camthumb" onclick="App.ftThumb()">🖼️</button>' : '<span class="camthumb" style="opacity:.25;cursor:default"></span>') +
+      '<button class="shutter" onclick="App.ftShutter()" aria-label="Auslöser"></button>' +
+      '<span style="flex:0 0 44px"></span></div>' +
+      '<div class="camflash" id="camflash"></div></div>';
+  } else if (T.scr === 'photo'){
+    inner = '<div class="fsim"><div class="fbar">' +
+      '<button class="fbtn" onclick="App.ftBack()">‹ Kamera</button>' +
+      '<span style="flex:1"></span>' +
+      '<button class="fbtn" onclick="App.ftShare()">⬆️ Teilen</button></div>' +
+      '<div class="finder" style="background:#20272F;padding:22px;display:flex;justify-content:center">' + tafel + '</div>';
+    if (T.share){
+      inner += '<div class="simdlg"><div class="box"><b>Foto teilen</b>' +
+        '<button class="btn" onclick="App.ftSichern()">📁 In Dateien sichern</button>' +
+        '<button class="btn ghost" onclick="App.ftShareNo(\'Kopieren legt das Foto nicht in deine Ordner. Nimm "In Dateien sichern".\')">📋 Kopieren</button>'.replace('"In Dateien sichern"', '&quot;In Dateien sichern&quot;') +
+        '<button class="btn ghost" onclick="App.ftShareNo(\'Hübsch, aber kein Auftrag. Nimm die Dateien-Option.\')">🎞️ Diashow</button>' +
+        '<button class="linkbtn" onclick="App.ftShareClose()">Abbrechen</button></div></div>';
+    }
+    if (App._pk && App._pk.open) inner += fpickHtml();
+    inner += '</div>';
+  } else if (T.scr === 'saved'){
+    inner = '<div class="fsim">' +
+      '<div class="crumb">📍 Auf diesem iPad › Schule › Mathe</div>' +
+      '<div class="frow" style="cursor:default"><span class="fi">🖼️</span>' + esc(T.name) + '</div>' +
+      (x.mi === 4 ? '<div style="padding:12px 14px"><button class="btn ghost" style="margin:0" onclick="App.ftRenDlg()">✏️ Umbenennen</button></div>' : '');
+    if (T.ren){
+      inner += '<div class="simdlg"><div class="box"><b>Umbenennen</b>' +
+        '<p style="font-size:13px;color:var(--muted);margin-top:4px">Muster: Datum_Fach_Thema</p>' +
+        '<input id="fsin" type="text" placeholder="2027-02_Mathe_Tafelbild">' +
+        '<button class="btn" onclick="App.ftRenOk()">Umbenennen</button>' +
+        '<button class="linkbtn" onclick="App.ftRenClose()">Abbrechen</button></div></div>';
+    }
+    inner += '</div>';
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Safari-Simulator (Standard + Profi-Variante "fake")
+   ============================================================ */
+const SF_PAGES = {
+  'iserv.de': { icon:'🎓', bar:'#2E75B6', title:'IServ - Schulserver', body:'Willkommen auf der Schulplattform.<br><br>Anmeldung:<br>Benutzername: __________<br>Passwort: __________' },
+  'fragfinn.de': { icon:'🦉', bar:'#5AA02C', title:'fragFINN - Suchmaschine für Kinder', body:'🔍 Suche: __________<br><br>Alle Ergebnisse sind geprüft - extra für Schülerinnen und Schüler.' },
+  'tagesschau.de': { icon:'📺', bar:'#003A63', title:'tagesschau', body:'Ihre verlässlichen Nachrichten.<br>Mit Impressum, Autoren und Quellenangaben.' },
+  'tagesschau-live24.net': { icon:'😱', bar:'#B0161C', title:'tagesschau LIVE24', body:'<b>SCHOCK!!! DIESE NACHRICHT VERSCHWEIGEN DIR ALLE!!!</b><br>Klicke SOFORT hier!!! 😱😱😱<br><small>Kein Impressum · keine Quellen · keine Autoren</small>' }
+};
+function sfNorm(v){
+  return String(v || '').trim().toLowerCase().replace(/\s+/g, '').replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/\/+$/, '');
+}
+function initSf(m, mi){
+  if (m.variant === 'fake'){
+    if (mi === 0) return { v:'fake', mi:0, tabs:[{ url:'tagesschau-live24.net' }], cur:0, addr:'tagesschau-live24.net', share:false, marks:false, bookmarks:[], popup:false };
+    if (mi === 1) return { v:'fake', mi:1, tabs:[{ url:'' }], cur:0, addr:'', share:false, marks:false, bookmarks:[], popup:true };
+    return { v:'fake', mi:mi, tabs:[{ url:'' }], cur:0, addr:'', share:false, marks:false, bookmarks:[], popup:false };
+  }
+  const t = { v:'std', mi:mi, tabs:[{ url:'' }], cur:0, addr:'', share:false, marks:false, bookmarks:[], popup:false };
+  if (mi >= 1){ t.tabs = [{ url:'iserv.de' }]; t.addr = 'iserv.de'; }
+  if (mi >= 2) t.bookmarks = ['iserv.de'];
+  if (mi >= 3){ t.tabs = [{ url:'iserv.de' }, { url:'fragfinn.de' }]; t.cur = 1; t.addr = 'fragfinn.de'; }
+  return t;
+}
+function sfPageHtml(url){
+  if (!url) return '<div class="brpage" style="text-align:center;color:var(--muted)">' +
+    '<div style="font-size:54px;margin:24px 0 10px">🧭</div><b>Übungs-Browser</b>' +
+    '<p style="margin-top:8px;font-size:14px;line-height:1.6">Tippe oben in die Adressleiste.<br>Diese Seiten gibt es hier:<br>iserv.de · fragfinn.de · tagesschau.de</p></div>';
+  const p = SF_PAGES[url];
+  if (!p) return '<div class="brpage" style="text-align:center;color:var(--muted)">' +
+    '<div style="font-size:44px;margin:22px 0 8px">🤷</div><b>Diese Seite gibt es im Übungs-Browser nicht.</b>' +
+    '<p style="margin-top:6px;font-size:14px;line-height:1.6">Prüfe die Adresse. Es gibt:<br>iserv.de · fragfinn.de · tagesschau.de</p></div>';
+  return '<div class="brpage"><div style="background:' + p.bar + ';color:#fff;border-radius:10px;padding:12px 14px;font-weight:700;font-size:17px">' + p.icon + ' ' + p.title + '</div>' +
+    '<p style="margin-top:14px;font-size:15px;line-height:1.7">' + p.body + '</p></div>';
+}
+function viewSafsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._sf || (m.variant === 'fake' && App._sf.mi !== x.mi)) App._sf = initSf(m, x.mi);
+  const T = App._sf;
+  let inner = '<div class="brchrome"><div class="brtabs">' +
+    T.tabs.map((tb, i) => '<span class="brtab' + (i === T.cur ? ' on' : '') + '" onclick="App.sfTab(' + i + ')">' +
+      (tb.url || 'Neuer Tab') + '<button class="x" onclick="event.stopPropagation();App.sfClose(' + i + ')">✕</button></span>').join('') +
+    '<button class="brtab" onclick="App.sfNewTab()" style="font-weight:800">＋</button></div>' +
+    '<div class="braddr">' +
+    '<button class="brbtn" onclick="App.sfMarks()" aria-label="Lesezeichen">📖</button>' +
+    '<input id="sfaddr" type="text" placeholder="Adresse eingeben ..." autocapitalize="off" autocomplete="off" value="' + esc(T.addr) + '"' +
+    ' oninput="App._sf.addr=this.value" onkeydown="if(event.key===\'Enter\')App.sfGo()">' +
+    '<button class="brbtn" onclick="App.sfGo()">Los</button>' +
+    '<button class="brbtn" onclick="App.sfShare()" aria-label="Teilen">⬆️</button></div></div>' +
+    sfPageHtml(T.tabs[T.cur].url);
+  if (T.share){
+    inner += '<div class="simdlg"><div class="box"><b>Teilen</b>' +
+      '<button class="btn" onclick="App.sfMarkAdd()">📖 Lesezeichen hinzufügen</button>' +
+      '<button class="btn ghost" onclick="App.sfShareNo(\'Kopieren hilft hier nicht weiter. Gesucht ist das Lesezeichen.\')">📋 Kopieren</button>' +
+      '<button class="btn ghost" onclick="App.sfShareNo(\'Guter Trick für später! Aber gesucht ist das Lesezeichen.\')">🏠 Zum Home-Bildschirm</button>' +
+      '<button class="linkbtn" onclick="App.sfShareClose()">Abbrechen</button></div></div>';
+  }
+  if (T.marks){
+    inner += '<div class="simdlg"><div class="box"><b>📖 Deine Lesezeichen</b>' +
+      (T.bookmarks.length
+        ? T.bookmarks.map(u => '<button class="btn ghost" style="text-align:left" onclick="App.sfMarkOpen(\'' + u + '\')">📖 ' + u + '</button>').join('')
+        : '<p style="font-size:14px;color:var(--muted);margin-top:6px">Noch keine Lesezeichen.</p>') +
+      '<button class="linkbtn" onclick="App.sfMarksClose()">Schließen</button></div></div>';
+  }
+  if (T.popup){
+    inner += '<div class="simdlg"><div class="box" style="border:3px solid var(--bad)"><b>🎁 GEWONNEN!!! Dein neues iPad wartet!!!</b>' +
+      '<p style="font-size:14px;margin-top:6px">Gib JETZT deine Handynummer ein, um weiterzulesen:</p>' +
+      '<input type="tel" placeholder="Deine Handynummer">' +
+      '<button class="btn" style="background:var(--bad)" onclick="App.sfPopWeiter()">Weiter</button>' +
+      '<button class="btn ghost" onclick="App.sfPopClose()">Schließen</button></div></div>';
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: IServ-Simulator (anmelden, E-Mail, Aufgabe abgeben)
+   ============================================================ */
+function viewIservsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._is) App._is = { logged: x.mi >= 1, mod: x.mi >= 3 ? 'aufgaben' : 'start',
+    mailOpen:false, mailRead: x.mi >= 2, task: x.mi >= 3, upl:false, dlg:false };
+  const T = App._is;
+  let inner = '';
+  if (!T.logged){
+    inner = '<div style="background:#EDF1F5;min-height:330px;padding:20px">' +
+      '<div style="background:#fff;border-radius:14px;padding:20px;max-width:320px;margin:10px auto;box-shadow:var(--shadow)">' +
+      '<div style="text-align:center;font-size:40px">🎓</div>' +
+      '<div style="text-align:center;font-weight:800;color:var(--blue);font-size:18px;margin:4px 0 10px">IServ-Anmeldung</div>' +
+      '<div class="field"><label>Benutzername</label><input id="isu" type="text" placeholder="vorname.nachname" autocapitalize="off" autocomplete="off"></div>' +
+      '<div class="field"><label>Passwort</label><input id="isp" type="password" placeholder="Übungs-Passwort"></div>' +
+      '<button class="btn" onclick="App.isLogin()">Anmelden</button>' +
+      '<p style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.5">Übungs-Anmeldung. Unser Übungs-Schüler heißt <b>Alex Muster</b>.<br>Als Passwort reicht irgendein Übungswort.</p>' +
+      '</div></div>';
+  } else {
+    const nav = [
+      ['start','🏠','Start'], ['email','✉️','E-Mail'], ['aufgaben','✅','Aufgaben'], ['dateien','📁','Dateien'], ['kalender','📅','Kalender']
+    ].map(n => '<button class="' + (T.mod === n[0] ? 'on' : '') + '" onclick="App.isMod(\'' + n[0] + '\')">' + n[1] + ' ' + n[2] +
+      (n[0] === 'email' && !T.mailRead ? '<span class="isbadge">1</span>' : '') + '</button>').join('');
+    let ct = '';
+    if (T.mod === 'start'){
+      ct = '<b style="font-size:17px">Hallo Alex! 👋</b><p style="color:var(--muted);font-size:14px;margin-top:8px;line-height:1.6">Links siehst du die Module. Alles Wichtige der Schule läuft hier: E-Mails, Aufgaben, Dateien, Termine.</p>';
+    } else if (T.mod === 'email'){
+      if (T.mailOpen === 'old'){
+        ct = '<button class="fbtn" onclick="App.isMailBack()">‹ Zurück</button>' +
+          '<div style="background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6"><b>IServ-Team: Dein Konto ist bereit</b><br><br>Dein IServ-Konto wurde angelegt. Viel Erfolg!</div>';
+      } else if (T.mailOpen){
+        ct = '<button class="fbtn" onclick="App.isMailBack()">‹ Zurück</button>' +
+          '<div style="background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6"><b>Klassenleitung: Willkommen in Jahrgang 7!</b><br><br>' +
+          'Hallo Alex,<br>ab jetzt findest du Aufgaben, Materialien und Nachrichten hier in IServ. Schau am besten jeden Schultag einmal hinein.<br><br>Viel Erfolg!<br>Deine Klassenleitung</div>';
+      } else {
+        ct = '<button class="isrow unread" onclick="App.isMail()">🔵 Klassenleitung - Willkommen in Jahrgang 7!</button>' +
+             '<button class="isrow" onclick="App.isMailOld()">IServ-Team - Dein Konto ist bereit</button>';
+      }
+    } else if (T.mod === 'aufgaben'){
+      if (T.task){
+        ct = '<button class="fbtn" onclick="App.isTaskBack()">‹ Alle Aufgaben</button>' +
+          '<div style="background:#fff;border-radius:10px;padding:12px;margin-top:10px;font-size:14px;line-height:1.6"><b>Plakat Vulkane</b><br>' +
+          'Erstelle ein Plakat über einen Vulkan deiner Wahl. Lade dein fertiges Plakat als PDF hoch.<br><b>Abgabe bis: Freitag</b><br><br>' +
+          (T.upl ? '<span style="color:var(--ok);font-weight:700">✅ Abgegeben: Vulkan_Plakat.pdf</span>'
+                 : '<button class="btn" style="margin-top:4px" onclick="App.isUpl()">⬆️ Abgabe hochladen</button>') +
+          '</div>';
+      } else {
+        ct = '<button class="isrow unread" onclick="App.isTask()">📌 Plakat Vulkane - Abgabe bis Freitag</button>' +
+             '<button class="isrow" onclick="void(0)">Vokabeltest üben - erledigt ✓</button>';
+      }
+    } else if (T.mod === 'dateien'){
+      ct = '<p style="color:var(--muted);font-size:14px;line-height:1.6">📁 Hier liegen die Dateien deiner Klassen und Gruppen. In Station 2 hast du gelernt, wohin du Downloads sicherst!</p>';
+    } else {
+      ct = '<p style="color:var(--muted);font-size:14px;line-height:1.6">📅 Hier stehen Termine und dein Stundenplan.</p>';
+    }
+    inner = '<div class="ishead">🎓 IServ - Schulserver · Alex Muster</div>' +
+      '<div class="isbody"><div class="isnav">' + nav + '</div><div class="iscontent">' + ct + '</div></div>';
+    if (T.dlg){
+      inner += '<div class="simdlg"><div class="box"><b>Datei für die Abgabe wählen:</b>' +
+        '<button class="btn ghost" style="text-align:left" onclick="App.isFile(false)">🎬 Katzenvideo.mp4</button>' +
+        '<button class="btn ghost" style="text-align:left" onclick="App.isFile(true)">📄 Vulkan_Plakat.pdf</button>' +
+        '<button class="btn ghost" style="text-align:left" onclick="App.isFile(false)">🖼️ IMG_0034.jpg</button>' +
+        '<button class="linkbtn" onclick="App.isDlgClose()">Abbrechen</button></div></div>';
+    }
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Passwort-Werkstatt (Prüfer mit Live-Anzeige)
+   ============================================================ */
+function pwScore(pw){
+  if (!pw) return 0;
+  const common = ['123456','1234567','12345678','123456789','password','passwort','qwertz','qwerty','111111','abc123','iloveyou','hallo123','hallo'];
+  if (common.indexOf(pw.toLowerCase()) >= 0) return 1;
+  let s = 0;
+  if (pw.length >= 6) s++;
+  if (pw.length >= 8) s++;
+  if (/[a-zäöüß]/.test(pw) && /[A-ZÄÖÜ]/.test(pw)) s++;
+  if (/[0-9]/.test(pw)) s++;
+  if (/[^0-9a-zA-ZäöüÄÖÜß]/.test(pw)) s++;
+  return Math.max(1, Math.min(5, s));
+}
+const PW_LABELS = ['', 'Sofort geknackt! 😱', 'In ein paar Minuten geknackt 😬', 'Hält ein paar Tage 🕐', 'Hält Jahre 💪', 'STARK! Hält Jahrhunderte 🏰'];
+const PW_COLORS = ['#E4EAF1', '#C0392B', '#E67E22', '#D4A017', '#7DBB6A', '#2E8540'];
+function pwStark(pw){
+  return pw.length >= 8 && /[a-zäöüß]/.test(pw) && /[A-ZÄÖÜ]/.test(pw) && /[0-9]/.test(pw) && pwScore(pw) >= 4;
+}
+function viewPasssim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._pw) App._pw = { pw:'' };
+  const T = App._pw;
+  const sc = pwScore(T.pw);
+  const inner = '<div style="padding:16px;background:#F7F8FA">' +
+    '<b style="font-size:15px">🔍 Passwort-Prüfer</b>' +
+    '<input id="pwin" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Passwort hier testen ..." value="' + esc(T.pw) + '"' +
+    ' style="width:100%;padding:13px 14px;font-size:16px;border:2px solid #D5DEE8;border-radius:12px;font-family:inherit;margin-top:8px"' +
+    ' oninput="App.pwInput(this.value)">' +
+    '<div class="pwmeter"><div id="pwbar" style="width:' + (sc * 20) + '%;background:' + PW_COLORS[sc] + '"></div></div>' +
+    '<div class="pwlab" id="pwlab" style="color:' + PW_COLORS[sc] + '">' + (T.pw ? PW_LABELS[sc] : '&nbsp;') + '</div>' +
+    '<div style="background:var(--lightblue);border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px;line-height:1.6">' +
+    '💡 <b>Merksatz-Methode:</b> "<u>I</u>ch <u>e</u>sse <u>2</u> <u>B</u>rötchen <u>a</u>m <u>M</u>orgen<u>!</u>" wird zu <b>Ie2BaM!</b><br>' +
+    '📓 Dein echtes Passwort gehört in dein Passwort-Heft zu Hause - nie auf einen Zettel am iPad und nie in Übungs-Apps.</div></div>';
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Keynote-Simulator (Standard + Profi-Variante "profi")
+   ============================================================ */
+function initKn(m, mi){
+  if (m.variant === 'profi'){
+    let slides = [ {label:'Titelfolie', e:'🎬'}, {label:'Schluss', e:'👋'}, {label:'Mein Hobby', e:'⚽'}, {label:'Leere Folie', e:'⬜'} ];
+    if (mi >= 1) slides = [ {label:'Titelfolie', e:'🎬'}, {label:'Mein Hobby', e:'⚽'}, {label:'Leere Folie', e:'⬜'}, {label:'Schluss', e:'👋'} ];
+    if (mi >= 2) slides.splice(2, 0, { label:'Mein Hobby', e:'⚽' });
+    if (mi >= 3) slides = slides.filter(s => s.label !== 'Leere Folie');
+    return { v:'profi', slides: slides, menuIdx: null };
+  }
+  const t = { v:'std', tpl: mi >= 1 ? 'weiss' : null, slides: [], cur: 0, dlg: null, trans: mi >= 5 ? 'Sanft' : null, play: -1 };
+  if (mi >= 1) t.slides = [{ kind:'title', title: mi >= 2 ? 'Mein Lieblingshobby' : '' }];
+  if (mi >= 3){ t.slides.push({ kind:'content', img: mi >= 4 ? '⚽' : null }); t.cur = 1; }
+  return t;
+}
+function viewKeysim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._kn) App._kn = initKn(m, x.mi);
+  const T = App._kn;
+  if (m.variant === 'profi') return viewKeyProfi(m, x, T);
+  let inner = '';
+  if (!T.tpl){
+    inner = '<div style="padding:12px 14px 0;font-weight:600;font-size:15px">Wähle eine Vorlage:</div><div class="tplgrid">' +
+      '<button class="tpl" style="background:#fff" onclick="App.knTpl(\'weiss\')">Schlicht<br>hell</button>' +
+      '<button class="tpl" style="background:#232B35;color:#fff" onclick="App.knTpl(\'dunkel\')">Schlicht<br>dunkel</button>' +
+      '<button class="tpl" style="background:linear-gradient(140deg,#FDE68A,#F5A9C4);color:#5A2D0C" onclick="App.knTpl(\'bunt\')">Verspielt<br>bunt</button></div>';
+  } else {
+    const sl = T.slides[T.cur];
+    const bg = T.tpl === 'dunkel' ? '#232B35' : (T.tpl === 'bunt' ? 'linear-gradient(140deg,#FDE68A,#F5A9C4)' : '#fff');
+    const fg = T.tpl === 'dunkel' ? '#fff' : '#1C2733';
+    let canvas = '';
+    if (sl.kind === 'title'){
+      canvas = sl.title
+        ? '<div style="font-size:24px;font-weight:800">' + esc(sl.title) + '</div><div style="font-size:13px;opacity:.7">von Alex</div>'
+        : '<button onclick="App.knTitleDlg()" style="border:2px dashed #9AA7B5;background:transparent;color:inherit;border-radius:10px;padding:16px 18px;font-size:16px;font-family:inherit;cursor:pointer">Tippe hier:<br>Dein Thema</button>';
+    } else {
+      canvas = '<div style="font-size:15px;font-weight:700">Folie ' + (T.cur + 1) + '</div>' +
+        (sl.img ? '<div style="font-size:60px">' + sl.img + '</div>'
+                : '<div style="border:2px dashed #9AA7B5;border-radius:10px;padding:16px 24px;font-size:13px;opacity:.75">Hier fehlt<br>noch ein Bild</div>');
+    }
+    inner = '<div class="kntools">' +
+      '<button class="fbtn" onclick="App.knAdd()">＋ Folie</button>' +
+      '<button class="fbtn" onclick="App.knImgDlg()">🖼️ Bild</button>' +
+      '<button class="fbtn" onclick="App.knTransDlg()">✨ Übergang' + (T.trans ? ': ' + T.trans : '') + '</button>' +
+      '<button class="fbtn" onclick="App.knPlay()">▶ Abspielen</button></div>' +
+      '<div class="knwrap"><div class="knrail">' +
+      T.slides.map((s, i) => '<button class="knthumb' + (i === T.cur ? ' on' : '') + '" onclick="App.knCur(' + i + ')">' + (i + 1) + '</button>').join('') +
+      '</div><div class="kncanvas"><div class="knslide" style="background:' + bg + ';color:' + fg + '">' + canvas + '</div></div></div>';
+    if (T.dlg === 'title'){
+      inner += '<div class="simdlg"><div class="box"><b>Dein Thema</b>' +
+        '<input id="fsin" type="text" placeholder="z. B. Mein Lieblingshobby">' +
+        '<button class="btn" onclick="App.knTitleOk()">Fertig</button>' +
+        '<button class="linkbtn" onclick="App.knDlgClose()">Abbrechen</button></div></div>';
+    } else if (T.dlg === 'img'){
+      inner += '<div class="simdlg"><div class="box"><b>Foto wählen:</b>' +
+        '<div style="display:flex;gap:10px;margin-top:10px;justify-content:center">' +
+        ['🏔️','🐕','⚽'].map(e2 => '<button style="font-size:40px;border:2px solid #D5DEE8;border-radius:12px;background:#fff;padding:10px 14px;cursor:pointer" onclick="App.knImg(\'' + e2 + '\')">' + e2 + '</button>').join('') +
+        '</div><button class="linkbtn" onclick="App.knDlgClose()">Abbrechen</button></div></div>';
+    } else if (T.dlg === 'trans'){
+      inner += '<div class="simdlg"><div class="box"><b>Übergang für alle Folien:</b>' +
+        ['Sanft','Würfel 3D','Feuerwerk','Spirale'].map(n => '<button class="btn ghost" onclick="App.knTrans(\'' + n + '\')">' + n + '</button>').join('') +
+        '<button class="linkbtn" onclick="App.knDlgClose()">Abbrechen</button></div></div>';
+    }
+    if (T.play >= 0){
+      let pc = '';
+      if (T.play < T.slides.length){
+        const ps = T.slides[T.play];
+        pc = ps.kind === 'title'
+          ? '<div style="font-size:30px;font-weight:800">' + esc(ps.title || 'Ohne Titel') + '</div><div style="opacity:.7">von Alex</div>'
+          : '<div style="font-size:20px;font-weight:700">Folie ' + (T.play + 1) + '</div>' + (ps.img ? '<div style="font-size:80px">' + ps.img + '</div>' : '');
+        pc += '<div style="font-size:13px;opacity:.6;margin-top:14px">Tippen für die nächste Folie</div>';
+      } else {
+        pc = '<div style="font-size:26px">✨ Ende ✨</div><div style="font-size:13px;opacity:.6;margin-top:10px">Tippen zum Schließen</div>';
+      }
+      inner += '<div class="knplay" onclick="App.knPlayNext()">' + pc + '</div>';
+    }
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+function viewKeyProfi(m, x, T){
+  let inner = '<div style="padding:12px 14px;background:#EDF1F5;min-height:300px">' +
+    '<p style="font-size:13px;color:var(--muted);margin-bottom:10px">Deine Folien (ziehen zum Sortieren, antippen für das Menü):</p>' +
+    T.slides.map((s, i) =>
+      '<div class="kprow" id="kp' + i + '" onpointerdown="App.kpDown(event,' + i + ')">' +
+      '<span style="color:var(--muted);font-weight:800">' + (i + 1) + '</span>' +
+      '<span style="font-size:22px">' + s.e + '</span>' + esc(s.label) +
+      '<span style="margin-left:auto;color:#C0C8D2">⠿</span></div>').join('') +
+    '</div>';
+  if (T.menuIdx !== null && T.slides[T.menuIdx]){
+    const s = T.slides[T.menuIdx];
+    inner += '<div class="simdlg"><div class="box"><b>' + s.e + ' ' + esc(s.label) + '</b>' +
+      '<button class="btn" onclick="App.kpDup()">📄 Duplizieren</button>' +
+      '<button class="btn ghost" onclick="App.kpDel()">🗑️ Löschen</button>' +
+      '<button class="linkbtn" onclick="App.kpMenuClose()">Abbrechen</button></div></div>';
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Klinik (Folien- und Text-Reparatur)
+   ============================================================ */
+function initFx(m, mi){
+  const T = { mi: mi };
+  if (m.variant === 'folien'){
+    if (mi === 0) T.items = [
+      { t:'Delfine sind Säugetiere', keep:true },
+      { t:'Delfine sind wirklich sehr, sehr interessante Tiere, die ich schon immer total spannend fand.', keep:false },
+      { t:'Sie jagen zusammen im Team', keep:true },
+      { t:'In diesem Referat werde ich jetzt erst einmal ganz viel über Delfine erzählen und hoffe, es gefällt euch.', keep:false },
+      { t:'Man könnte über Delfine noch viel mehr sagen, aber dafür reicht die Zeit heute leider nicht aus.', keep:false },
+      { t:'Sie schwimmen bis zu 60 km/h', keep:true },
+      { t:'Danke schon einmal im Voraus fürs Zuhören bei meinem Referat.', keep:false }
+    ];
+    if (mi === 1) T.fs = 11;
+    if (mi === 2) T.col = '#E6D800';
+    if (mi === 3){ T.tr = ['Feuerwerk', 'Würfel 3D', 'Spirale']; T.trDlg = -1; }
+  } else {
+    if (mi === 1) T.breaks = [];
+  }
+  return T;
+}
+function viewFixsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._fx || App._fx.mi !== x.mi) App._fx = initFx(m, x.mi);
+  const T = App._fx;
+  let inner = '';
+  if (x.mi >= m.missions.length){
+    inner = '<div style="padding:34px;text-align:center;color:var(--muted);font-size:16px">🩹 Alle Patienten gerettet!</div>';
+  } else if (m.variant === 'folien'){
+    if (x.mi === 0){
+      inner = '<div class="patient"><b style="display:block;text-align:center;font-size:19px;margin-bottom:10px">Delfine</b>' +
+        T.items.map((it, i) => '<button class="fxline" id="fx' + i + '" onclick="App.fxTap(' + i + ')">• ' + it.t + '</button>').join('') + '</div>';
+    } else if (x.mi === 1){
+      inner = '<div class="patient"><b style="display:block;text-align:center;font-size:19px;margin-bottom:10px">Delfine</b>' +
+        '<p id="fxdemo" style="font-size:' + T.fs + 'px;line-height:1.6">• Säugetiere<br>• Jagen im Team<br>• Bis zu 60 km/h</p></div>' +
+        '<div class="setslider" style="margin:0 14px 14px;border-radius:12px;border:none"><b>🔠 Schriftgröße</b>' +
+        '<input type="range" min="10" max="40" value="' + T.fs + '" oninput="App.fxSizeLive(this.value)" onchange="App.fxSize(this.value)">' +
+        '<div class="pctval" id="pctval">' + T.fs + '</div></div>';
+    } else if (x.mi === 2){
+      inner = '<div class="patient"><b style="display:block;text-align:center;font-size:19px;margin-bottom:10px;color:' + T.col + '">Delfine</b>' +
+        '<p style="font-size:17px;line-height:1.6;color:' + T.col + ';font-weight:600">• Säugetiere<br>• Jagen im Team<br>• Bis zu 60 km/h</p></div>' +
+        '<div class="swatches">' +
+        [['#E6D800','Gelb'],['#FFFFFF','Weiß'],['#C8C8C8','Hellgrau'],['#1F4E79','Dunkelblau']].map(c =>
+          '<button class="swatch" style="background:' + c[0] + '" aria-label="' + c[1] + '" onclick="App.fxCol(\'' + c[0] + '\')"></button>').join('') + '</div>';
+    } else {
+      inner = '<div style="padding:14px">' +
+        T.tr.map((t, i) => '<div class="kprow" style="cursor:pointer" onclick="App.fxTrDlg(' + i + ')">🖼️ Folie ' + (i + 1) +
+          '<span style="margin-left:auto" class="gapbtn">✨ ' + t + '</span></div>').join('') + '</div>';
+      if (T.trDlg >= 0){
+        inner += '<div class="simdlg"><div class="box"><b>Übergang für Folie ' + (T.trDlg + 1) + ':</b>' +
+          ['Sanft','Feuerwerk','Würfel 3D','Spirale'].map(n => '<button class="btn ghost" onclick="App.fxTr(\'' + n + '\')">' + n + '</button>').join('') +
+          '<button class="linkbtn" onclick="App.fxTrClose()">Abbrechen</button></div></div>';
+      }
+    }
+  } else {
+    if (x.mi === 0){
+      const txt = 'Mein größtes Hobby ist Fußball. Ich trainiere zweimal in der Woche und am Samstag ist Spiel. Fußball macht mir richtig Spaß.';
+      inner = '<div class="patient"><p style="font-size:15px;line-height:1.6">' + txt.toUpperCase() + '</p></div>' +
+        '<div style="display:flex;gap:8px;justify-content:center;padding:0 14px 16px">' +
+        '<button class="fbtn" onclick="App.fxAa()">Aa Groß/Klein</button>' +
+        '<button class="fbtn" style="font-weight:800" onclick="App.fxNo()">B Fett</button>' +
+        '<button class="fbtn" style="font-style:italic" onclick="App.fxNo()">K Kursiv</button></div>';
+    } else if (x.mi === 1){
+      const S5 = ['Mein größtes Hobby ist Fußball.','Ich trainiere zweimal in der Woche.','Außerdem spiele ich gern Schlagzeug.','Am Wochenende übe ich im Keller.','In den Ferien besuche ich meine Oma.'];
+      let htm = '';
+      S5.forEach((s, i) => {
+        htm += s + ' ';
+        if (i < S5.length - 1){
+          if (T.breaks.includes(i)) htm += '</p><p style="margin-top:10px">';
+          else htm += '<button class="gapbtn" onclick="App.fxGap(' + i + ')">¶?</button> ';
+        }
+      });
+      inner = '<div class="patient"><p style="font-size:15px;line-height:1.8">' + htm + '</p></div>';
+    } else {
+      const words = 'Delfine sind kluge Jäger und leben in großen Gruppen zusammen'.split(' ');
+      const wild = ['#FF2FB3','#D4A017','#19C37D','#FF7A00','#9B59B6','#00B7FF'];
+      inner = '<div class="patient"><p style="font-size:16px;line-height:1.7;font-weight:700">' +
+        words.map((w, i) => '<span style="color:' + wild[i % wild.length] + '">' + w + '</span>').join(' ') + '</p></div>' +
+        '<div class="swatches">' +
+        [['#FF2FB3','Neonpink'],['#E6D800','Gelb'],['#222222','Schwarz'],['#9CD3FF','Hellblau']].map(c =>
+          '<button class="swatch" style="background:' + c[0] + '" aria-label="' + c[1] + '" onclick="App.fxTcol(\'' + c[0] + '\')"></button>').join('') + '</div>';
+    }
+  }
+  return simHead(m) + '<div class="sim" style="background:#DDE3EA">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Pages-Simulator (Standard + Profi-Variante "profi")
+   ============================================================ */
+function initPg(m, mi){
+  if (m.variant === 'profi'){
+    return { v:'profi', title:'Steckbrief', tstyle:'titel', sel:null, bold:true, list:true, img:'⚽',
+             table: mi >= 1, pnum: mi >= 2, dlg:null };
+  }
+  return { v:'std',
+    title: mi >= 1 ? 'Steckbrief' : '', tstyle: mi >= 2 ? 'titel' : 'text',
+    sel:null, bold: mi >= 3, list: mi >= 4, img: mi >= 5 ? '⚽' : null, table:false, pnum:false, dlg:null };
+}
+function viewPagsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._pg) App._pg = initPg(m, x.mi);
+  const T = App._pg;
+  const tCls = T.tstyle === 'titel' ? 'pgtitle-titel' : (T.tstyle === 'ueber' ? 'pgtitle-ueber' : 'pgtitle-text');
+  let doc = '<div class="pgdoc">';
+  doc += T.title
+    ? '<div class="' + tCls + (T.sel === 'title' ? ' pgsel' : '') + '" onclick="App.pgSel(\'title\')" style="cursor:pointer;margin-bottom:10px;display:inline-block">' + esc(T.title) + '</div>'
+    : '<button onclick="App.pgTitleDlg()" style="border:2px dashed #C6D4E2;background:#F5F8FB;border-radius:8px;padding:10px 16px;font-size:15px;font-family:inherit;color:var(--muted);cursor:pointer;margin-bottom:10px;display:block">Titel eingeben ...</button>';
+  doc += '<p style="font-size:14px;line-height:1.7">Ich heiße Alex und bin 12 Jahre alt. Mein größtes Hobby ist ' +
+    '<span class="pgword' + (T.sel === 'wort' ? ' pgsel' : '') + '" onclick="App.pgSel(\'wort\')"' + (T.bold ? ' style="font-weight:800"' : '') + '>Fußball</span>. ' +
+    'Ich spiele seit drei Jahren im Verein.</p>';
+  if (T.list) doc += '<p style="font-size:14px;line-height:1.7;margin-top:10px">Meine Hobbys:<br>• Fußball<br>• Schwimmen<br>• Lesen</p>';
+  if (T.img) doc += '<div style="font-size:50px;margin-top:10px;text-align:center;border:1px solid #E2E7EE;border-radius:10px;padding:8px">' + T.img + '</div>';
+  if (T.table) doc += '<table style="width:100%;margin-top:12px;border-collapse:collapse;font-size:13px">' +
+    '<tr><td style="border:1px solid #C6D4E2;padding:5px;font-weight:700">Stunde</td><td style="border:1px solid #C6D4E2;padding:5px;font-weight:700">Fach</td></tr>' +
+    '<tr><td style="border:1px solid #C6D4E2;padding:5px">1.</td><td style="border:1px solid #C6D4E2;padding:5px">Mathe</td></tr>' +
+    '<tr><td style="border:1px solid #C6D4E2;padding:5px">2.</td><td style="border:1px solid #C6D4E2;padding:5px">Englisch</td></tr></table>';
+  if (T.pnum) doc += '<div class="pgfoot">- 1 -</div>';
+  doc += '</div>';
+  let inner = '<div class="kntools">' +
+    '<button class="fbtn" onclick="App.pgStilDlg()">🖌️ Stil</button>' +
+    '<button class="fbtn" style="font-weight:800" onclick="App.pgBold()">B</button>' +
+    '<button class="fbtn" onclick="App.pgList()">☰ Liste</button>' +
+    '<button class="fbtn" onclick="App.pgPlusDlg()">＋</button>' +
+    '<button class="fbtn" onclick="App.pgShareDlg()">⬆️ Teilen</button>' +
+    '<button class="fbtn" onclick="App.pgMoreDlg()">···</button></div>' +
+    '<div style="background:#DDE3EA;min-height:300px">' + doc + '</div>';
+  if (T.dlg === 'title'){
+    inner += '<div class="simdlg"><div class="box"><b>Titel</b>' +
+      '<input id="fsin" type="text" placeholder="z. B. Steckbrief">' +
+      '<button class="btn" onclick="App.pgTitleOk()">Fertig</button>' +
+      '<button class="linkbtn" onclick="App.pgDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'stil'){
+    inner += '<div class="simdlg"><div class="box"><b>🖌️ Absatzstil wählen:</b>' +
+      '<button class="btn ghost" style="font-size:14px" onclick="App.pgStil(\'text\')">Text</button>' +
+      '<button class="btn ghost" style="font-size:18px;font-weight:700" onclick="App.pgStil(\'ueber\')">Überschrift</button>' +
+      '<button class="btn ghost" style="font-size:22px;font-weight:800" onclick="App.pgStil(\'titel\')">Titel</button>' +
+      '<button class="linkbtn" onclick="App.pgDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'plus'){
+    inner += '<div class="simdlg"><div class="box"><b>Einfügen:</b>' +
+      '<button class="btn ghost" onclick="App.pgImgDlg()">🖼️ Foto</button>' +
+      '<button class="btn ghost" onclick="App.pgTable()">▦ Tabelle</button>' +
+      '<button class="btn ghost" onclick="App.pgDlgClose()">◆ Form</button>' +
+      '<button class="linkbtn" onclick="App.pgDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'img'){
+    inner += '<div class="simdlg"><div class="box"><b>Foto wählen:</b>' +
+      '<div style="display:flex;gap:10px;margin-top:10px;justify-content:center">' +
+      ['⚽','🐕','🏔️'].map(e2 => '<button style="font-size:40px;border:2px solid #D5DEE8;border-radius:12px;background:#fff;padding:10px 14px;cursor:pointer" onclick="App.pgImg(\'' + e2 + '\')">' + e2 + '</button>').join('') +
+      '</div><button class="linkbtn" onclick="App.pgDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'share'){
+    inner += '<div class="simdlg"><div class="box"><b>Teilen:</b>' +
+      '<button class="btn" onclick="App.pgPdf()">📄 Exportieren als PDF</button>' +
+      '<button class="btn ghost" onclick="App.pgWord()">📝 Exportieren als Word</button>' +
+      '<button class="btn ghost" onclick="App.pgDlgClose()">🖨️ Drucken</button>' +
+      '<button class="linkbtn" onclick="App.pgDlgClose()">Abbrechen</button></div></div>';
+  } else if (T.dlg === 'more'){
+    inner += '<div class="simdlg"><div class="box"><b>Mehr:</b>' +
+      '<button class="btn ghost" onclick="App.pgPnum()"># Seitenzahlen</button>' +
+      '<button class="btn ghost" onclick="App.pgWords()">🔢 Wortanzahl</button>' +
+      '<button class="btn ghost" onclick="App.pgDlgClose()">⚙️ Dokumentkonfiguration</button>' +
+      '<button class="linkbtn" onclick="App.pgDlgClose()">Abbrechen</button></div></div>';
+  }
+  if (App._pk && App._pk.open) inner += fpickHtml();
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Scanner-Simulator (Notizen-App, Ecken ziehen)
+   ============================================================ */
+function viewScansim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._sc) App._sc = {
+    scr: x.mi === 0 ? 'list' : (x.mi === 1 ? 'note' : (x.mi === 2 ? 'scan' : 'kept')),
+    c: [[10, 8], [90, 8], [90, 92], [10, 92]], aligned: false, share: false, dlg: false
+  };
+  const T = App._sc;
+  let inner = '';
+  if (T.scr === 'list'){
+    inner = '<div class="fbar" style="background:#FBF7EC"><b style="font-size:16px;padding:4px 6px">📒 Notizen</b><span style="flex:1"></span>' +
+      '<button class="fbtn" onclick="App.scNew()">✏️ Neue Notiz</button></div>' +
+      '<div class="frow" style="cursor:default"><span class="fi">📄</span>Mathe Hausaufgaben<small>gestern</small></div>' +
+      '<div class="frow" style="cursor:default"><span class="fi">📄</span>Einkaufszettel<small>Montag</small></div>' +
+      '<div style="min-height:180px;background:#F7F8FA"></div>';
+  } else if (T.scr === 'note'){
+    inner = '<div class="fbar" style="background:#FBF7EC">' +
+      '<button class="fbtn" onclick="App.scBackList()">‹ Notizen</button><span style="flex:1"></span>' +
+      '<button class="fbtn" onclick="App.scCamDlg()">📷</button>' +
+      '<button class="fbtn" onclick="void(0)">Aa</button><button class="fbtn" onclick="void(0)">✏️</button></div>' +
+      '<div style="min-height:260px;background:#fff;padding:16px;color:var(--muted);font-size:14px;line-height:1.6">Neue Notiz<br><br>Tippe oben auf die Kamera 📷 ...</div>';
+    if (T.dlg){
+      inner += '<div class="simdlg"><div class="box"><b>📷 Kamera</b>' +
+        '<button class="btn ghost" onclick="App.scFotoNo()">📷 Foto oder Video aufnehmen</button>' +
+        '<button class="btn" onclick="App.scScan()">📄 Dokumente scannen</button>' +
+        '<button class="btn ghost" onclick="App.scFotoNo()">🖼️ Foto auswählen</button>' +
+        '<button class="linkbtn" onclick="App.scDlgClose()">Abbrechen</button></div></div>';
+    }
+  } else if (T.scr === 'scan'){
+    inner = '<div class="scarea" id="scarea">' +
+      '<div class="scsheet"><div class="l"></div><div class="l"></div><div class="l" style="width:55%"></div><div class="l"></div><div class="l" style="width:70%"></div></div>' +
+      '<svg class="scov" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon id="scpoly" points="' + T.c.map(p => p[0] + ',' + p[1]).join(' ') + '" fill="rgba(46,117,182,.22)" stroke="#2E75B6" stroke-width="0.8"/></svg>' +
+      T.c.map((p, i) => '<div class="schandle" id="sch' + i + '" style="left:' + p[0] + '%;top:' + p[1] + '%"></div>').join('') +
+      '</div><div style="display:flex;gap:8px;padding:10px 14px;background:#151A20">' +
+      '<button class="btn" style="margin:0;background:' + (T.aligned ? 'var(--ok)' : '#5B6B7C') + '" onclick="App.scKeep()">Scan behalten</button></div>';
+  } else if (T.scr === 'kept'){
+    inner = '<div style="background:#20272F;padding:20px;display:flex;justify-content:center">' +
+      '<div style="background:#fff;width:70%;padding:16px;border-radius:4px;box-shadow:0 6px 16px rgba(0,0,0,.4)">' +
+      '<div style="height:7px;background:#D8D5CC;border-radius:3px;margin-bottom:10px"></div>' +
+      '<div style="height:7px;background:#D8D5CC;border-radius:3px;margin-bottom:10px"></div>' +
+      '<div style="height:7px;background:#D8D5CC;border-radius:3px;width:55%;margin-bottom:10px"></div>' +
+      '<div style="height:7px;background:#D8D5CC;border-radius:3px;width:70%"></div></div></div>' +
+      '<div class="fbar"><span style="font-size:14px;padding:6px">✅ Scan sieht super aus!</span><span style="flex:1"></span>' +
+      '<button class="fbtn" onclick="App.scShare()">⬆️ Teilen</button></div>';
+    if (T.share){
+      inner += '<div class="simdlg"><div class="box"><b>Scan teilen</b>' +
+        '<button class="btn" onclick="App.scSichern()">📁 In Dateien sichern</button>' +
+        '<button class="btn ghost" onclick="App.scShareNo()">📋 Kopieren</button>' +
+        '<button class="linkbtn" onclick="App.scShareClose()">Abbrechen</button></div></div>';
+    }
+    if (App._pk && App._pk.open) inner += fpickHtml();
+  } else {
+    inner = '<div style="padding:34px;text-align:center;color:var(--muted);font-size:15px">✅ Gespeichert unter<br><b>Schule › Mathe</b></div>';
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Engine: Split-View-Simulator
+   ============================================================ */
+function viewSplitsim(m){
+  const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  if (!App._sv){
+    if (x.mi === 0) App._sv = { scr:'home', menu:false, chooser:false, second:null, ratio:65 };
+    else if (x.mi === 1) App._sv = { scr:'app', menu:false, chooser:false, second:null, ratio:65 };
+    else if (x.mi === 2) App._sv = { scr:'app', menu:false, chooser:true, second:null, ratio:65 };
+    else App._sv = { scr:'app', menu:false, chooser:false, second:'goodnotes', ratio:65 };
+  }
+  const T = App._sv;
+  let inner = '';
+  if (T.scr === 'home'){
+    inner = '<div class="homescreen" style="min-height:330px"><div class="apps" style="padding-top:30px">' +
+      [['safari','Safari','🧭'],['goodnotes','GoodNotes','📓'],['dateienapp','Dateien','🗂️'],['rechner','Rechner','🧮']].map(a =>
+        '<button class="appicon" onclick="App.svOpen(\'' + a[0] + '\')"><span class="ai">' + a[2] + '</span><span class="an">' + a[1] + '</span></button>').join('') +
+      '</div></div>';
+  } else {
+    const safari = '<div class="svapp" style="' + (T.second ? 'width:' + T.ratio + '%' : 'flex:1') + '">' +
+      '<div class="svbar"><button class="svdots" onclick="App.svMenu()">···</button></div>' +
+      '<div style="flex:1;background:#fff;padding:14px;font-size:13px;color:var(--muted);line-height:1.6">🧭 <b>Safari</b><br><br>Vulkane sind Öffnungen in der Erdkruste, aus denen Magma austreten kann ...</div></div>';
+    let rest = '';
+    if (T.chooser){
+      rest = '<div style="flex:1;background:linear-gradient(160deg,#79A7D9,#4A6FA5);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">' +
+        '<b style="color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.4)">Zweite App wählen:</b>' +
+        [['goodnotes','GoodNotes','📓'],['dateienapp','Dateien','🗂️'],['rechner','Rechner','🧮']].map(a =>
+          '<button class="appicon" onclick="App.svSecond(\'' + a[0] + '\')"><span class="ai">' + a[2] + '</span><span class="an">' + a[1] + '</span></button>').join('') + '</div>';
+    } else if (T.second){
+      rest = '<div class="svdiv" id="svdiv"></div>' +
+        '<div class="svapp" style="flex:1"><div class="svbar"><button class="svdots" onclick="void(0)">···</button></div>' +
+        '<div style="flex:1;background:#FDFBF3;padding:14px;font-size:13px;color:var(--muted);line-height:1.7">📓 <b>GoodNotes</b><br><br>Meine Notizen zu Vulkanen:<br>– Magma<br>– Lava<br>– Krater</div></div>';
+    }
+    inner = '<div class="svwrap" id="svwrap">' + safari + rest + '</div>';
+    if (T.menu){
+      inner += '<div class="simdlg"><div class="box"><b>Fenster-Optionen</b>' +
+        '<button class="btn ghost" onclick="App.svFull()">◻ Vollbild</button>' +
+        '<button class="btn" onclick="App.svSplit()">◫ Split View</button>' +
+        '<button class="btn ghost" onclick="App.svSlide()">▯ Slide Over</button>' +
+        '<button class="linkbtn" onclick="App.svMenuClose()">Abbrechen</button></div></div>';
+    }
+  }
+  return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
+}
+
+/* ============================================================
+   Abzeichen + Urkunde
+   ============================================================ */
+function viewBadge(){
+  const st = station(S.st);
+  const nr = STATIONS.indexOf(st) + 1;
+  let h = topbar(st.badge.e + ' Dein Abzeichen', 'Station ' + nr + ' abgeschlossen', 'App.goStation(\''+S.st+'\')');
+  h += '<div class="badgecard g'+st.grp+'"><div class="medal">'+st.badge.e+'</div><h2>'+st.badge.t+'</h2>' +
+       '<div class="bname">'+(S.name ? esc(S.name) : 'Trage unten deinen Namen ein')+'</div>' +
+       '<div class="bsub">hat Station '+nr+' "'+st.t+'" gemeistert</div>' +
+       (stProfi(st)
+         ? '<div class="bsub" style="margin-top:8px;font-weight:700;color:var(--orange)">⭐ mit Profi-Stern</div>'
+         : '<div class="bsub" style="margin-top:8px">Tipp: Im ⭐ Profi-Modul wartet noch dein Profi-Stern!</div>') +
+       '</div>';
+  h += '<div class="card"><div class="field"><label>Dein Vorname (bleibt nur auf diesem iPad)</label>' +
+       '<input type="text" placeholder="Vorname" value="'+esc(S.name)+'" onchange="App.setName(this.value)"></div></div>';
+  h += '<div class="card"><p style="font-size:15px;color:var(--muted);line-height:1.5">' +
+       '🔑 Schreibe diesen Code auf dein Arbeitsblatt. Falls dein iPad den Fortschritt vergisst, ' +
+       'holst du ihn damit zurück.</p><div class="codebox">' + codeMake() + '</div></div>';
+  if (allComplete())
+    h += '<button class="btn ok" onclick="App.goZert()">🎓 Zur großen Urkunde</button>';
+  else
+    h += '<div class="card"><p style="font-size:15px;color:var(--muted);line-height:1.5">📸 Zeige diesen Bildschirm deiner Lehrkraft oder mache einen Screenshot. Danach geht es mit der nächsten Station weiter!</p></div>';
+  h += '<button class="btn" onclick="App.goHub()">Zur Übersicht</button>';
+  return h;
+}
+
+function viewZert(){
+  let h = topbar('🎓 iPad-Führerschein', 'Deine Urkunde', 'App.goHub()');
+  const datum = new Date().toLocaleDateString('de-DE', { day:'2-digit', month:'long', year:'numeric' });
+  h += '<div class="zert"><div class="zkopf">Methodentraining iPad · Jahrgang 7</div>' +
+       '<h2>iPad-Führerschein</h2>' +
+       '<div class="zname">'+(S.name ? esc(S.name) : 'Dein Name')+'</div>' +
+       '<div class="ztext">hat alle 6 Stationen des iPad-Methodentrainings<br>erfolgreich abgeschlossen und ist bereit für den digitalen Unterricht.</div>' +
+       '<div class="zliste">' +
+       STATIONS.map(st => st.badge.e + ' ' + st.badge.t + (stProfi(st) ? ' ⭐' : '')).join('<br>') +
+       '</div>' +
+       (profiCount() > 0 ? '<div class="ztext" style="font-weight:700">⭐ ' + profiCount() + ' von 6 Profi-Sternen</div>' : '') +
+       '<div class="zdatum">' + datum + '</div></div>';
+  h += '<div class="card"><div class="field"><label>Dein Vorname (bleibt nur auf diesem iPad)</label>' +
+       '<input type="text" placeholder="Vorname" value="'+esc(S.name)+'" onchange="App.setName(this.value)"></div></div>';
+  h += '<div class="card"><p style="font-size:15px;color:var(--muted);line-height:1.5">📸 Mach einen Screenshot deiner Urkunde (obere Taste + Lauter-Taste) und zeige sie deiner Lehrkraft. Herzlichen Glückwunsch!</p></div>';
+  return h;
+}
+
+function viewCode(){
+  const code   = codeMake();
+  const fertig = STATIONS.filter(stComplete).length;
+  let h = topbar('🔑 Fortschritts-Code', 'Sichern und zurückholen', 'App.goHub()');
+
+  const msg = CODEMSG; CODEMSG = null;
+  if (msg) h += '<div class="codemsg ' + (msg.ok ? 'ok' : 'bad') + '">' + msg.t + '</div>';
+
+  h += '<div class="card"><p style="font-size:15px;color:var(--muted);line-height:1.5">' +
+       'Das ist dein persönlicher Code. Schreibe ihn auf dein Arbeitsblatt. ' +
+       'Wenn dein Fortschritt später einmal weg ist, tippst du ihn hier unten ein.</p>' +
+       '<div class="codebox">' + code + '</div>' +
+       '<p class="codesub">' + fertig + ' von 6 Stationen geschafft' +
+       (profiCount() ? ' · ' + profiCount() + ' ⭐' : '') + '</p></div>';
+
+  h += '<div class="card"><div class="field codein">' +
+       '<label>Alten Code eintippen (4 Zeichen)</label>' +
+       '<input id="codein" type="text" maxlength="9" placeholder="– – – –" ' +
+       'value="' + (msg && msg.val ? esc(msg.val) : '') + '" ' +
+       'autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false"></div></div>';
+  h += '<button class="btn ok" onclick="App.codeRedeem()">Fortschritt zurückholen</button>';
+  h += '<button class="btn" onclick="App.goHub()">Zurück zur Übersicht</button>';
+  return h;
+}
+
+/* ============================================================
+   App-Objekt: alle Handler
+   ============================================================ */
+const App = {
+  goHub(){ S.view = 'hub'; saveS(); render(); },
+  goStation(id){ S.st = id; S.view = 'station'; saveS(); render(); },
+  goMod(mid){
+    S.md = mid; S.view = 'mod';
+    App._ss = App._cc = App._hs = App._fs = App._ft = App._sf = App._is = null;
+    App._pw = App._kn = App._fx = App._pg = App._sc = App._sv = App._pk = null;
+    App._simLock = false;
+    saveS(); render();
+  },
+  secretTap(){
+    const now = Date.now();
+    if (!App._taps || now - App._taps.t > 3000) App._taps = { n: 0, t: now };
+    App._taps.n++;
+    if (App._taps.n >= 5){ App._taps = null; App.reset(); }
+  },
+  goBadge(){ S.view = 'badge'; saveS(); render(); confetti(); },
+  goZert(){ S.view = 'zert'; saveS(); render(); confetti(); },
+  goCode(){ CODEMSG = null; S.view = 'code'; saveS(); render(); },
+  codeRedeem(){
+    const el = document.getElementById('codein');
+    const v  = codeParse(el ? el.value : '');
+    if (v === null){
+      CODEMSG = { ok:false, val:(el ? el.value : ''),
+                  t:'Der Code passt nicht. Schau noch einmal genau auf dein Blatt und vergleiche Zeichen für Zeichen.' };
+      render(); return;
+    }
+    const n = codeApply(v);
+    CODEMSG = n > 0
+      ? { ok:true,  t:'Geschafft! Dein Fortschritt ist zurück. Tippe unten auf "Zurück zur Übersicht".' }
+      : { ok:true,  t:'Der Code stimmt. Du hattest diesen Fortschritt schon, es ändert sich nichts.' };
+    render();
+  },
+  reset(){
+    if (confirm('Wirklich den ganzen Fortschritt löschen?')){
+      S = freshState(); saveS(); render();
+    }
+  },
+  setName(v){ S.name = v.trim(); saveS(); render(); },
+
+  /* ---- Missions-Abschluss + Fehlversuch (alle Simulatoren) ---- */
+  simOk(){
+    if (App._simLock) return;
+    const m = mod(S.st, S.md), x = MS(mkey());
+    if (!m || !m.missions || (typeof x.mi === 'number' && x.mi >= m.missions.length)) return;
+    App._simLock = true;
+    clearTimeout(App._noT);
+    const bar = document.getElementById('missionbar');
+    if (bar){ bar.classList.remove('no'); bar.classList.add('ok'); bar.innerHTML = '✅ Super, Auftrag geschafft!'; }
+    setTimeout(() => {
+      if (typeof x.mi !== 'number') x.mi = 0;
+      x.mi++;
+      App._simLock = false;
+      const mm = mod(S.st, S.md);
+      if (mm && mm.type === 'filesim') App._fs = initFs(mm, x.mi);
+      saveS(); render();
+    }, 750);
+  },
+  simNo(msg){
+    if (App._simLock) return;
+    const bar = document.getElementById('missionbar');
+    if (!bar) return;
+    clearTimeout(App._noT);
+    bar.classList.add('no');
+    bar.innerHTML = '🤔 ' + msg;
+    App._noT = setTimeout(render, 2200);
+  },
+
+  /* ---- Ordner-Auswahl (gemeinsam) ---- */
+  fpEnter(name){ App._pk.cwd.push(name); render(); },
+  fpBack(){ App._pk.cwd.pop(); render(); },
+  fpCancel(){ App._pk.open = false; render(); },
+  fpOk(){
+    const P = App._pk;
+    if (!P) return;
+    if (P.cwd.join('/') === P.exp){
+      P.open = false;
+      if (P.after) P.after();
+      App.simOk();
+      render();
+    } else {
+      App.simNo(P.wrong);
+    }
+  },
+
+  /* ---- Gesten ---- */
+  gesteOk(id){
+    const x = MS('s1_gesten'); if (!x.done) x.done = [];
+    if (!x.done.includes(id)) x.done.push(id);
+    saveS();
+    const pad = document.getElementById('pad') || document.getElementById('scrollbox');
+    if (pad){
+      pad.classList.add('success');
+      const hint = document.getElementById('padhint');
+      if (hint) hint.textContent = 'Super, geschafft!';
+      setTimeout(render, 750);
+    } else render();
+  },
+  gesteSkip(id){
+    const x = MS('s1_gesten'); if (!x.done) x.done = [];
+    if (!x.done.includes(id)) x.done.push(id);
+    saveS(); render();
+  },
+
+  /* ---- Einstellungen ---- */
+  ssGo(s){
+    App._ss.screen = s;
+    const m = mod(S.st, S.md);
+    if (m.variant === 'hilfen' && s === 'bh' && MS(mkey()).mi === 0) return App.simOk();
+    render();
+  },
+  ssLive(v, isB){
+    if (isB) App._ss.b = +v; else App._ss.v = +v;
+    const el = document.getElementById('pctval'); if (el) el.textContent = v + '%';
+  },
+  ssSet(v, isB){
+    const m = mod(S.st, S.md), x = MS(mkey()); v = +v;
+    if (isB) App._ss.b = v; else App._ss.v = v;
+    if (m.variant) return;
+    if (isB){ if (x.mi === 0 && v >= 55 && v <= 85) App.simOk(); }
+    else { if (x.mi === 1 && v >= 35 && v <= 65) App.simOk(); }
+  },
+  ssWlanTap(){ const m = mod(S.st, S.md); if (!m.variant && MS(mkey()).mi === 2) App.simOk(); },
+  ssNameTap(){ const m = mod(S.st, S.md); if (!m.variant && MS(mkey()).mi === 3) App.simOk(); },
+  ssTextLive(v){
+    App._ss.ts = +v;
+    const el = document.getElementById('pctval'); if (el) el.textContent = v + '%';
+    const d = document.getElementById('tsdemo'); if (d) d.style.fontSize = Math.round(14 * v / 100) + 'px';
+  },
+  ssText(v){
+    const m = mod(S.st, S.md), x = MS(mkey()); v = +v;
+    App._ss.ts = v;
+    if (m.variant !== 'hilfen') return;
+    if (x.mi === 1 && v >= 130) return App.simOk();
+    if (x.mi === 3 && v === 100) return App.simOk();
+  },
+  ssSprich(){
+    const m = mod(S.st, S.md), x = MS(mkey());
+    App._ss.sprich = !App._ss.sprich;
+    if (m.variant === 'hilfen' && x.mi === 2 && App._ss.sprich) return App.simOk();
+    render();
+  },
+
+  /* ---- Kontrollzentrum ---- */
+  ccMoon(){
+    const T = App._cc, x = MS(mkey());
+    T.moon = !T.moon;
+    if (T.moon && x.mi === 2) return App.simOk();
+    render();
+  },
+  ccFlug(){
+    const T = App._cc;
+    T.flug = !T.flug;
+    render();
+    if (T.flug) App.simNo('Lieber nicht! Ohne WLAN kein ' + PLATTFORM + '. Tippe das Flugzeug gleich noch einmal.');
+  },
+  ccWifi(){ App.simNo('Das WLAN lässt du in der Schule besser eingeschaltet.'); },
+
+  /* ---- Home-Bildschirm ---- */
+  hsOpen(id){
+    if (App._hsSuppress){ App._hsSuppress = false; return; }
+    const m = mod(S.st, S.md);
+    if (m.variant === 'widget') return;
+    const T = App._hs, x = MS(mkey());
+    if (x.mi === 2 && id === 'goodnotes' && T.page === 1) App.simOk();
+  },
+  hsSpotQ(v){
+    const T = App._hs; T.spotQ = v;
+    const res = document.querySelector('.spotres');
+    if (res){
+      res.innerHTML = v.length >= 1 ? HS_APPS.filter(a => a.n.toLowerCase().includes(v.toLowerCase())).map(a =>
+        '<button class="appicon" onclick="App.hsSpotOpen(\'' + a.id + '\')"><span class="ai">' + a.e + '</span><span class="an">' + a.n + '</span></button>').join('') : '';
+    }
+  },
+  hsSpotOpen(id){
+    const T = App._hs, x = MS(mkey());
+    T.spot = false;
+    if (x.mi === 0 && id === 'rechner') App.simOk(); else render();
+  },
+  hsSpotClose(){ App._hs.spot = false; render(); },
+  hsDockTap(){
+    const T = App._hs;
+    if (T.selected === 'pages' && MS(mkey()).mi === 1) App.hsDockPages();
+  },
+  hsDockPages(){
+    const T = App._hs;
+    T.selected = null; T.dock.push('pages');
+    App.simOk();
+  },
+  hsDown(e, id){
+    const m = mod(S.st, S.md);
+    if (m.variant === 'widget') return;
+    const x = MS(mkey());
+    if (!(id === 'pages' && x.mi === 1)) return;   // andere Icons: normales Tippen
+    e.stopPropagation(); e.preventDefault();
+    const T = App._hs;
+    const el = document.getElementById('hs_' + id);
+    let held = false, moved = false;
+    const sx = e.clientX, sy = e.clientY;
+    const holdTimer = setTimeout(() => { held = true; el.classList.add('wiggle'); }, 420);
+    App._hsDragging = false;
+    const move = ev => {
+      const dx = ev.clientX - sx, dy = ev.clientY - sy;
+      if (Math.hypot(dx, dy) > 12){
+        moved = true;
+        if (held){
+          App._hsDragging = true;
+          el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.15)';
+          el.style.zIndex = 20; el.style.position = 'relative';
+          const dock = document.getElementById('hsdock');
+          if (dock){
+            const r = dock.getBoundingClientRect();
+            dock.classList.toggle('drop', ev.clientY > r.top - 16);
+          }
+        }
+      }
+    };
+    const up = ev => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      clearTimeout(holdTimer);
+      App._hsSuppress = true;
+      setTimeout(() => { App._hsSuppress = false; App._hsDragging = false; }, 80);
+      const dock = document.getElementById('hsdock');
+      if (held && moved && dock){
+        const r = dock.getBoundingClientRect();
+        if (ev.clientY > r.top - 16 && ev.clientX > r.left - 10 && ev.clientX < r.right + 10){
+          App.hsDockPages(); return;
+        }
+      }
+      if (held && !moved){ T.selected = 'pages'; render(); return; }  // ausgewählt: jetzt Dock antippen
+      el.style.transform = ''; el.classList.remove('wiggle');
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  },
+  hsCardDown(e, id){
+    e.preventDefault();
+    const sy = e.clientY;
+    const card = document.getElementById('hscard_' + id);
+    const move = ev => {
+      const dy = ev.clientY - sy;
+      if (dy < 0 && card) card.style.transform = 'translateY(' + dy + 'px)';
+    };
+    const up = ev => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', up);
+      const dy = ev.clientY - sy;
+      const T = App._hs, x = MS(mkey());
+      if (dy < -70){
+        T.cards = T.cards.filter(c => c !== id);
+        if (id === 'safari' && x.mi === 3){ T.switcher = false; App.simOk(); return; }
+        render();
+      } else if (card) card.style.transform = '';
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', up);
+  },
+  hsSwitchBack(){ App._hs.switcher = false; render(); },
+
+  /* ---- Widgets (Profi) ---- */
+  wgGal(){ App._hs.gal = true; App._hs.chosen = null; render(); },
+  wgClose(){ App._hs.gal = false; App._hs.chosen = null; render(); },
+  wgPick(id){
+    if (id !== 'kalender') return App.simNo('Schau noch einmal: Gesucht ist das Kalender-Widget.');
+    App._hs.chosen = id; render();
+  },
+  wgAdd(){
+    const T = App._hs, x = MS(mkey());
+    T.widget = true; T.gal = false; T.chosen = null;
+    if (x.mi === 1) return App.simOk();
+    render();
+  },
+  wgDone(){
+    const T = App._hs, x = MS(mkey());
+    T.edit = false;
+    if (x.mi === 2 && T.widget) return App.simOk();
+    render();
+  },
+
+  /* ---- Dateien ---- */
+  fsEnter(name){
+    if (App._fsSup){ App._fsSup = false; return; }
+    App._fs.cwd.push(name); render();
+  },
+  fsBack(){ App._fs.cwd.pop(); render(); },
+  fsDlgNew(){ App._fs.dlg = 'neu'; render(); },
+  fsDlgSuch(){ App._fs.dlg = 'such'; App._fs.q = ''; render(); },
+  fsDlgClose(){ App._fs.dlg = null; App._fs.q = ''; render(); },
+  fsFileTap(id){ App._fs.dlgFile = id; App._fs.dlg = 'datei'; render(); },
+  fsDlgMove(){ App._fs.dlg = 'move'; render(); },
+  fsDlgRen(){ App._fs.dlg = 'ren'; render(); },
+  fsZipTap(){ App._fs.dlg = 'zip'; render(); },
+  fsZipOk(){
+    const T = App._fs, x = MS(mkey());
+    const i = T.root.ch.findIndex(c => c.k === 'z');
+    if (i >= 0) T.root.ch.splice(i, 1, { k:'d', name:'Fotos_Wandertag', ch: [
+      fsFile('strand', 'Strand mit Klasse 7.jpg', '🏖️', null),
+      fsFile('bus', 'Bus Abfahrt.jpg', '🚌', null)
+    ]});
+    T.dlg = null;
+    if (x.mi === 0) return App.simOk();
+    render();
+  },
+  fsFoldDown(e, name){
+    const m = mod(S.st, S.md);
+    if (m.variant !== 'profi') return;
+    clearTimeout(App._fsT);
+    const sx = e.clientX, sy = e.clientY;
+    const clear = () => {
+      clearTimeout(App._fsT);
+      document.removeEventListener('pointerup', clear);
+      document.removeEventListener('pointermove', mv);
+    };
+    const mv = ev => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 12) clear(); };
+    App._fsT = setTimeout(() => {
+      clear();
+      App._fsSup = true;
+      setTimeout(() => { App._fsSup = false; }, 400);
+      App._fs.dlgFold = name; App._fs.dlg = 'fold';
+      render();
+    }, 480);
+    document.addEventListener('pointerup', clear);
+    document.addEventListener('pointermove', mv);
+  },
+  fsFav(){
+    const T = App._fs, x = MS(mkey());
+    const d = fsCwd();
+    const f = d.ch.find(c => c.k === 'd' && c.name === T.dlgFold);
+    T.dlg = null;
+    if (!f) return render();
+    f.fav = true;
+    if (x.mi === 1){
+      if (f.name === 'Schule') return App.simOk();
+      render();
+      return App.simNo('Fast! Der Auftrag: der Ordner "Schule".');
+    }
+    render();
+  },
+  _fsRemove(node, id){
+    for (let i = 0; i < (node.ch || []).length; i++){
+      const c = node.ch[i];
+      if (c.k === 'f' && c.id === id){ node.ch.splice(i, 1); return c; }
+      if (c.k === 'd'){ const r = App._fsRemove(c, id); if (r) return r; }
+    }
+    return null;
+  },
+  fsNewOk(){
+    const inp = document.getElementById('fsin');
+    const name = (inp && inp.value.trim()) || '';
+    if (!name) return;
+    const T = App._fs, x = MS(mkey()), m = mod(S.st, S.md);
+    fsCwd().ch.unshift({ k:'d', name, ch: [] });
+    T.dlg = null;
+    if (!m.variant){
+      if (x.mi === 0 && T.cwd.length === 0 && name.toLowerCase().includes('schule')) return App.simOk();
+      if (x.mi === 1 && T.cwd[0] && T.cwd[0].toLowerCase().includes('schule')){
+        const namen = fsCwd().ch.filter(c => c.k === 'd').map(c => c.name.toLowerCase());
+        if (['mathe','englisch','deutsch'].every(f => namen.some(n => n.includes(f)))) return App.simOk();
+      }
+    }
+    render();
+  },
+  fsMoveTo(pathStr){
+    const T = App._fs, x = MS(mkey()), m = mod(S.st, S.md);
+    const f = App._fsRemove(T.root, T.dlgFile);
+    if (!f) { T.dlg = null; return render(); }
+    let d = T.root;
+    pathStr.split('/').forEach(n => { d = d.ch.find(c => c.k === 'd' && c.name === n) || d; });
+    d.ch.push(f);
+    T.dlg = null;
+    if (!m.variant && x.mi === 2){
+      const alle = ['tafel','geo','vok','erlk'].every(id => {
+        let ok = false;
+        fsAllFolders(T.root, [], []).forEach(fo => {
+          let dd = T.root;
+          fo.path.forEach(n => { dd = dd.ch.find(c => c.k === 'd' && c.name === n) || dd; });
+          const file = dd.ch.find(c => c.k === 'f' && c.id === id);
+          if (file && file.tgt && fo.name === file.tgt) ok = true;
+        });
+        return ok;
+      });
+      if (alle) return App.simOk();
+    }
+    render();
+  },
+  fsRenOk(){
+    const inp = document.getElementById('fsin');
+    const name = (inp && inp.value.trim()) || '';
+    if (!name) return;
+    const T = App._fs, x = MS(mkey()), m = mod(S.st, S.md);
+    const f = fsAllFiles(T.root, []).find(v => v.id === T.dlgFile);
+    if (f) f.name = name;
+    T.dlg = null;
+    if (!m.variant && x.mi === 3 && f && f.id === 'img' && /mathe/i.test(name) && /tafelbild/i.test(name)) return App.simOk();
+    render();
+  },
+  fsSearchQ(v){
+    App._fs.q = v;
+    render();
+    const inp = document.getElementById('fsin');
+    if (inp){ inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+  },
+  fsSearchOpen(id){
+    const T = App._fs, x = MS(mkey()), m = mod(S.st, S.md);
+    T.dlg = null; T.q = '';
+    if (m.variant === 'profi'){
+      if (x.mi === 2 && id === 'strand') return App.simOk();
+      return render();
+    }
+    if (x.mi === 4 && id === 'vok') App.simOk(); else render();
+  },
+
+  /* ---- Kamera ---- */
+  ftShutter(){
+    const x = MS(mkey());
+    const f = document.getElementById('camflash');
+    if (f){ f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 160); }
+    if (x.mi === 0){ App._ft.tafel = true; return App.simOk(); }
+  },
+  ftHw(which){
+    const T = App._ft, x = MS(mkey());
+    const now = Date.now();
+    if (which === 'top') T.hwTop = now; else T.hwVol = now;
+    if (T.hwTop && T.hwVol && Math.abs(T.hwTop - T.hwVol) < 450){
+      T.hwTop = T.hwVol = 0;
+      clearTimeout(App._hwT);
+      const f = document.getElementById('camflash');
+      if (f){ f.classList.add('on'); setTimeout(() => f.classList.remove('on'), 160); }
+      if (x.mi === 1){ T.shot = true; return App.simOk(); }
+      return;
+    }
+    if (x.mi === 1){
+      clearTimeout(App._hwT);
+      App._hwT = setTimeout(() => App.simNo('Fast! Beide Tasten wirklich gleichzeitig drücken.'), 700);
+    }
+  },
+  ftThumb(){ App._ft.scr = 'photo'; render(); },
+  ftBack(){ App._ft.scr = 'cam'; App._ft.share = false; render(); },
+  ftShare(){ App._ft.share = true; render(); },
+  ftShareClose(){ App._ft.share = false; render(); },
+  ftShareNo(msg){ App._ft.share = false; render(); App.simNo(msg); },
+  ftSichern(){
+    const T = App._ft, x = MS(mkey());
+    T.share = false;
+    App._pk = { open:true, cwd:[], exp:'Schule/Mathe', wrong:'Schau genau: Das Tafelbild ist aus Mathe. Also erst "Schule", dann "Mathe".', after: function(){ App._ft.scr = 'saved'; } };
+    if (x.mi === 2) return App.simOk();
+    render();
+  },
+  ftRenDlg(){ App._ft.ren = true; render(); },
+  ftRenClose(){ App._ft.ren = false; render(); },
+  ftRenOk(){
+    const inp = document.getElementById('fsin');
+    const v = (inp && inp.value.trim()) || '';
+    if (!v) return;
+    const x = MS(mkey());
+    if (/mathe/i.test(v) && /tafel/i.test(v)){
+      App._ft.name = v; App._ft.ren = false;
+      if (x.mi === 4) return App.simOk();
+      render();
+    } else {
+      App.simNo('Denk ans Muster Datum_Fach_Thema, zum Beispiel: 2027-02_Mathe_Tafelbild');
+    }
+  },
+
+  /* ---- Safari ---- */
+  sfGo(){
+    const T = App._sf, x = MS(mkey()), m = mod(S.st, S.md);
+    const u = sfNorm(T.addr);
+    if (!u) return;
+    T.tabs[T.cur].url = u; T.addr = u;
+    if (m.variant === 'fake'){
+      if (x.mi === 2){
+        if (u === 'tagesschau.de') return App.simOk();
+        render();
+        if (u.includes('live24')) return App.simNo('Das ist wieder die Fake-Adresse! Die echte lautet: tagesschau.de');
+        return;
+      }
+      return render();
+    }
+    if (x.mi === 0 && u.includes('iserv')) return App.simOk();
+    if (x.mi === 2 && u.includes('fragfinn')){
+      if (T.tabs.length >= 2 && T.cur >= 1) return App.simOk();
+      render();
+      return App.simNo('Gut getippt! Aber öffne zuerst einen neuen Tab: das ＋ oben.');
+    }
+    render();
+  },
+  sfNewTab(){
+    const T = App._sf;
+    T.tabs.push({ url:'' }); T.cur = T.tabs.length - 1; T.addr = '';
+    render();
+  },
+  sfTab(i){ const T = App._sf; T.cur = i; T.addr = T.tabs[i].url; render(); },
+  sfClose(i){
+    const T = App._sf, x = MS(mkey()), m = mod(S.st, S.md);
+    const wasFake = (T.tabs[i].url || '').includes('live24');
+    T.tabs.splice(i, 1);
+    if (!T.tabs.length) T.tabs.push({ url:'' });
+    if (T.cur >= T.tabs.length) T.cur = T.tabs.length - 1;
+    T.addr = T.tabs[T.cur].url;
+    if (m.variant === 'fake' && x.mi === 0 && wasFake) return App.simOk();
+    render();
+  },
+  sfShare(){ App._sf.share = true; render(); },
+  sfShareClose(){ App._sf.share = false; render(); },
+  sfShareNo(msg){ App._sf.share = false; render(); App.simNo(msg); },
+  sfMarkAdd(){
+    const T = App._sf, x = MS(mkey()), m = mod(S.st, S.md);
+    T.share = false;
+    const u = T.tabs[T.cur].url;
+    if (!u){ render(); return App.simNo('Öffne zuerst eine Seite, dann setz das Lesezeichen.'); }
+    if (!T.bookmarks.includes(u)) T.bookmarks.push(u);
+    if (!m.variant && x.mi === 1 && u.includes('iserv')) return App.simOk();
+    render();
+  },
+  sfMarks(){ App._sf.marks = true; render(); },
+  sfMarksClose(){ App._sf.marks = false; render(); },
+  sfMarkOpen(u){
+    const T = App._sf, x = MS(mkey()), m = mod(S.st, S.md);
+    T.marks = false;
+    T.tabs[T.cur].url = u; T.addr = u;
+    if (!m.variant && x.mi === 3 && u.includes('iserv')) return App.simOk();
+    render();
+  },
+  sfPopWeiter(){ App.simNo('Stopp! Gib NIE deine Handynummer ein. Hier gewinnt nur der Betrüger.'); },
+  sfPopClose(){
+    const T = App._sf, x = MS(mkey());
+    T.popup = false;
+    if (x.mi === 1) return App.simOk();
+    render();
+  },
+
+  /* ---- IServ ---- */
+  isLogin(){
+    const u = (document.getElementById('isu') || {}).value || '';
+    const p = (document.getElementById('isp') || {}).value || '';
+    const x = MS(mkey());
+    if (u.trim().toLowerCase() !== 'alex.muster')
+      return App.simNo('Der Benutzername ist immer vorname.nachname - für unseren Übungs-Schüler: alex.muster');
+    if (!p.trim())
+      return App.simNo('Gib noch ein Übungs-Passwort ein (irgendein Wort).');
+    App._is.logged = true;
+    if (x.mi === 0) return App.simOk();
+    render();
+  },
+  isMod(mo){ App._is.mod = mo; App._is.mailOpen = false; render(); },
+  isMail(){
+    const T = App._is, x = MS(mkey());
+    T.mailOpen = true; T.mailRead = true;
+    if (x.mi === 1) return App.simOk();
+    render();
+  },
+  isMailOld(){ App._is.mailOpen = 'old'; render(); },
+  isMailBack(){ App._is.mailOpen = false; render(); },
+  isTask(){
+    const T = App._is, x = MS(mkey());
+    T.task = true;
+    if (x.mi === 2) return App.simOk();
+    render();
+  },
+  isTaskBack(){ App._is.task = false; render(); },
+  isUpl(){ App._is.dlg = true; render(); },
+  isDlgClose(){ App._is.dlg = false; render(); },
+  isFile(ok){
+    const T = App._is, x = MS(mkey());
+    if (!ok) return App.simNo('Schau genau hin: Welche Datei gehört zur Aufgabe "Plakat Vulkane"?');
+    T.dlg = false; T.upl = true;
+    if (x.mi === 3) return App.simOk();
+    render();
+  },
+
+  /* ---- Passwort-Werkstatt ---- */
+  pwInput(v){
+    const T = App._pw, x = MS(mkey());
+    T.pw = v;
+    const sc = pwScore(v);
+    const bar = document.getElementById('pwbar'), lab = document.getElementById('pwlab');
+    if (bar){ bar.style.width = (sc * 20) + '%'; bar.style.background = PW_COLORS[sc]; }
+    if (lab){ lab.textContent = v ? PW_LABELS[sc] : ' '; lab.style.color = PW_COLORS[sc]; }
+    if (App._simLock) return;
+    if (x.mi === 0 && v === '123456'){ T.pw = ''; return App.simOk(); }
+    if (x.mi === 1 && v.toLowerCase() === 'ie2bam!'){ T.pw = ''; return App.simOk(); }
+    if (x.mi === 2 && pwStark(v) && v.toLowerCase() !== 'ie2bam!') return App.simOk();
+  },
+
+  /* ---- Keynote ---- */
+  knTpl(id){
+    const T = App._kn, x = MS(mkey());
+    T.tpl = id; T.slides = [{ kind:'title', title:'' }]; T.cur = 0;
+    if (x.mi === 0) return App.simOk();
+    render();
+  },
+  knCur(i){ App._kn.cur = i; render(); },
+  knTitleDlg(){ App._kn.dlg = 'title'; render(); },
+  knDlgClose(){ App._kn.dlg = null; render(); },
+  knTitleOk(){
+    const inp = document.getElementById('fsin');
+    const v = (inp && inp.value.trim()) || '';
+    if (!v) return;
+    const T = App._kn, x = MS(mkey());
+    T.slides[0].title = v; T.dlg = null;
+    if (x.mi === 1) return App.simOk();
+    render();
+  },
+  knAdd(){
+    const T = App._kn, x = MS(mkey());
+    T.slides.push({ kind:'content', img:null }); T.cur = T.slides.length - 1;
+    if (x.mi === 2) return App.simOk();
+    render();
+  },
+  knImgDlg(){ App._kn.dlg = 'img'; render(); },
+  knImg(e2){
+    const T = App._kn, x = MS(mkey());
+    const sl = T.slides[T.cur];
+    if (!sl || sl.kind !== 'content'){
+      T.dlg = null; render();
+      return App.simNo('Wechsle links zuerst auf deine neue Folie, dann füge das Bild ein.');
+    }
+    sl.img = e2; T.dlg = null;
+    if (x.mi === 3) return App.simOk();
+    render();
+  },
+  knTransDlg(){ App._kn.dlg = 'trans'; render(); },
+  knTrans(name){
+    const T = App._kn, x = MS(mkey());
+    if (name !== 'Sanft') return App.simNo('Zu wild! Die Regel: dezent und für alle Folien gleich. Welcher passt da wohl?');
+    T.trans = 'Sanft'; T.dlg = null;
+    if (x.mi === 4) return App.simOk();
+    render();
+  },
+  knPlay(){ App._kn.play = 0; render(); },
+  knPlayNext(){
+    const T = App._kn, x = MS(mkey());
+    if (T.play < T.slides.length){ T.play++; return render(); }
+    T.play = -1;
+    if (x.mi === 5) return App.simOk();
+    render();
+  },
+  kpDown(e, idx){
+    e.preventDefault();
+    const T = App._kn;
+    const el = document.getElementById('kp' + idx);
+    const sy = e.clientY;
+    let moved = false;
+    const mv = ev => {
+      const dy = ev.clientY - sy;
+      if (Math.abs(dy) > 10) moved = true;
+      if (moved && el){
+        el.style.transform = 'translateY(' + dy + 'px)';
+        el.style.zIndex = 10; el.style.position = 'relative'; el.style.boxShadow = '0 6px 18px rgba(0,0,0,.25)';
+      }
+    };
+    const up = ev => {
+      document.removeEventListener('pointermove', mv);
+      document.removeEventListener('pointerup', up);
+      if (!moved){ T.menuIdx = idx; return render(); }
+      const dy = ev.clientY - sy;
+      const rows = Math.round(dy / 60);
+      const ni = Math.max(0, Math.min(T.slides.length - 1, idx + rows));
+      const s = T.slides.splice(idx, 1)[0];
+      T.slides.splice(ni, 0, s);
+      const x = MS(mkey());
+      if (x.mi === 0 && T.slides[T.slides.length - 1].label === 'Schluss') return App.simOk();
+      render();
+    };
+    document.addEventListener('pointermove', mv);
+    document.addEventListener('pointerup', up);
+  },
+  kpMenuClose(){ App._kn.menuIdx = null; render(); },
+  kpDup(){
+    const T = App._kn, x = MS(mkey());
+    const s = T.slides[T.menuIdx];
+    if (x.mi === 1 && s.label === 'Mein Hobby'){
+      T.slides.splice(T.menuIdx + 1, 0, { label: s.label, e: s.e });
+      T.menuIdx = null;
+      return App.simOk();
+    }
+    T.menuIdx = null; render();
+    if (x.mi === 1) App.simNo('Der Auftrag: die Folie "Mein Hobby" duplizieren.');
+  },
+  kpDel(){
+    const T = App._kn, x = MS(mkey());
+    const s = T.slides[T.menuIdx];
+    if (s.label === 'Leere Folie'){
+      T.slides.splice(T.menuIdx, 1);
+      T.menuIdx = null;
+      if (x.mi === 2) return App.simOk();
+      return render();
+    }
+    T.menuIdx = null; render();
+    App.simNo('Vorsicht! Diese Folie brauchst du noch. Nur die leere Folie muss weg.');
+  },
+
+  /* ---- Klinik ---- */
+  fxTap(i){
+    const T = App._fx;
+    const it = T.items[i];
+    if (it.keep){
+      const el = document.getElementById('fx' + i);
+      if (el){ el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 350); }
+      return App.simNo('Der Punkt ist wichtig! Weg müssen nur die langen Laber-Sätze.');
+    }
+    T.items.splice(i, 1);
+    if (T.items.every(v => v.keep)) return App.simOk();
+    render();
+  },
+  fxSizeLive(v){
+    App._fx.fs = +v;
+    const d = document.getElementById('fxdemo'); if (d) d.style.fontSize = v + 'px';
+    const p = document.getElementById('pctval'); if (p) p.textContent = v;
+  },
+  fxSize(v){
+    App._fx.fs = +v;
+    if (+v >= 24 && MS(mkey()).mi === 1) App.simOk();
+  },
+  fxCol(c){
+    App._fx.col = c;
+    if (c === '#1F4E79') return App.simOk();
+    render();
+    App.simNo(c === '#FFFFFF' ? 'Weiß auf Weiß? Jetzt ist alles unsichtbar! Mehr Kontrast.' : 'Immer noch schwer zu lesen. Such dir mehr Kontrast.');
+  },
+  fxTrDlg(i){ App._fx.trDlg = i; render(); },
+  fxTrClose(){ App._fx.trDlg = -1; render(); },
+  fxTr(name){
+    const T = App._fx;
+    T.tr[T.trDlg] = name; T.trDlg = -1;
+    if (T.tr.every(t => t === 'Sanft')) return App.simOk();
+    render();
+    if (name !== 'Sanft') App.simNo('Denk an die Regel: EIN dezenter Übergang für alle Folien.');
+  },
+  fxAa(){
+    if (MS(mkey()).mi === 0) return App.simOk();
+    render();
+  },
+  fxNo(){ App.simNo('Das hilft dem Patienten hier nicht. Was stört beim Lesen am meisten?'); },
+  fxGap(i){
+    const T = App._fx;
+    if (i === 1 || i === 3){
+      T.breaks.push(i);
+      if (T.breaks.length >= 2) return App.simOk();
+      return render();
+    }
+    App.simNo('Hier geht es noch um dasselbe Thema. Ein Absatz beginnt beim Themawechsel.');
+  },
+  fxTcol(c){
+    if (c === '#222222') return App.simOk();
+    App.simNo('Eine ruhige, dunkle Farbe liest sich am besten.');
+  },
+
+  /* ---- Pages ---- */
+  pgSel(w){ App._pg.sel = w; render(); },
+  pgTitleDlg(){ App._pg.dlg = 'title'; render(); },
+  pgDlgClose(){ App._pg.dlg = null; render(); },
+  pgTitleOk(){
+    const inp = document.getElementById('fsin');
+    const v = (inp && inp.value.trim()) || '';
+    if (!v) return;
+    const T = App._pg, x = MS(mkey());
+    T.title = v; T.dlg = null;
+    if (x.mi === 0) return App.simOk();
+    render();
+  },
+  pgStilDlg(){
+    if (App._pg.sel !== 'title') return App.simNo('Tippe zuerst deine Überschrift an, dann den Pinsel.');
+    App._pg.dlg = 'stil'; render();
+  },
+  pgStil(s){
+    const T = App._pg, x = MS(mkey());
+    T.dlg = null;
+    if (s !== 'titel'){
+      T.tstyle = s; render();
+      return App.simNo('Fast! Nimm den Stil "Titel" - der ist am größten.');
+    }
+    T.tstyle = 'titel'; T.sel = null;
+    if (x.mi === 1) return App.simOk();
+    render();
+  },
+  pgBold(){
+    const T = App._pg, x = MS(mkey());
+    if (T.sel !== 'wort') return App.simNo('Erst das Wort "Fußball" antippen, dann B.');
+    T.bold = true; T.sel = null;
+    if (x.mi === 2) return App.simOk();
+    render();
+  },
+  pgList(){
+    const T = App._pg, x = MS(mkey());
+    T.list = true;
+    if (x.mi === 3) return App.simOk();
+    render();
+  },
+  pgPlusDlg(){ App._pg.dlg = 'plus'; render(); },
+  pgImgDlg(){ App._pg.dlg = 'img'; render(); },
+  pgImg(e2){
+    const T = App._pg, x = MS(mkey()), m = mod(S.st, S.md);
+    T.img = e2; T.dlg = null;
+    if (!m.variant && x.mi === 4) return App.simOk();
+    render();
+  },
+  pgTable(){
+    const T = App._pg, x = MS(mkey()), m = mod(S.st, S.md);
+    T.table = true; T.dlg = null;
+    if (m.variant === 'profi' && x.mi === 0) return App.simOk();
+    render();
+  },
+  pgShareDlg(){ App._pg.dlg = 'share'; render(); },
+  pgPdf(){
+    const x = MS(mkey()), m = mod(S.st, S.md);
+    App._pg.dlg = null;
+    if (!m.variant && x.mi === 5){
+      App._pk = { open:true, cwd:[], exp:'Schule/Deutsch', wrong:'Deine Kurzbiografie gehört ins Fach Deutsch: erst "Schule", dann "Deutsch".', after:null };
+      return render();
+    }
+    render();
+    if (m.variant === 'profi') App.simNo('Ein PDF hast du schon! Der Profi-Auftrag: "Exportieren als Word".');
+  },
+  pgWord(){
+    const x = MS(mkey()), m = mod(S.st, S.md);
+    App._pg.dlg = null;
+    if (m.variant === 'profi' && x.mi === 2) return App.simOk();
+    render();
+  },
+  pgMoreDlg(){ App._pg.dlg = 'more'; render(); },
+  pgPnum(){
+    const T = App._pg, x = MS(mkey()), m = mod(S.st, S.md);
+    T.pnum = true; T.dlg = null;
+    if (m.variant === 'profi' && x.mi === 1) return App.simOk();
+    render();
+  },
+  pgWords(){
+    App._pg.dlg = null; render();
+    App.simNo('Nette Info: Dein Text hat 31 Wörter. Aber der Auftrag ist ein anderer.');
+  },
+
+  /* ---- Scanner ---- */
+  scNew(){
+    App._sc.scr = 'note';
+    if (MS(mkey()).mi === 0) return App.simOk();
+    render();
+  },
+  scBackList(){ App._sc.scr = 'list'; render(); },
+  scCamDlg(){ App._sc.dlg = true; render(); },
+  scDlgClose(){ App._sc.dlg = false; render(); },
+  scFotoNo(){
+    App._sc.dlg = false; render();
+    App.simNo('Ein Foto wird schief und grau. Nimm den Scanner: "Dokumente scannen"!');
+  },
+  scScan(){
+    App._sc.dlg = false; App._sc.scr = 'scan';
+    if (MS(mkey()).mi === 1) return App.simOk();
+    render();
+  },
+  scKeep(){
+    const T = App._sc;
+    if (!T.aligned) return App.simNo('Zieh die 4 blauen Punkte erst genau auf die Ecken des Blattes.');
+    T.scr = 'kept';
+    if (MS(mkey()).mi === 2) return App.simOk();
+    render();
+  },
+  scShare(){ App._sc.share = true; render(); },
+  scShareClose(){ App._sc.share = false; render(); },
+  scShareNo(){
+    App._sc.share = false; render();
+    App.simNo('Kopieren bringt den Scan nicht in deine Ordner. Nimm "In Dateien sichern".');
+  },
+  scSichern(){
+    App._sc.share = false;
+    App._pk = { open:true, cwd:[], exp:'Schule/Mathe', wrong:'Das gescannte Blatt ist aus Mathe: erst "Schule", dann "Mathe".', after: function(){ App._sc.scr = 'done'; } };
+    render();
+  },
+
+  /* ---- Split View ---- */
+  svOpen(id){
+    if (id !== 'safari') return App.simNo('Der Auftrag: Öffne zuerst Safari.');
+    App._sv.scr = 'app';
+    if (MS(mkey()).mi === 0) return App.simOk();
+    render();
+  },
+  svMenu(){ App._sv.menu = true; render(); },
+  svMenuClose(){ App._sv.menu = false; render(); },
+  svFull(){ App._sv.menu = false; render(); App.simNo('Vollbild hast du schon. Für zwei Apps nebeneinander: Split View.'); },
+  svSlide(){ App._sv.menu = false; render(); App.simNo('Fast! Slide Over legt die App nur darüber. Nimm Split View.'); },
+  svSplit(){
+    const T = App._sv;
+    T.menu = false; T.chooser = true;
+    if (MS(mkey()).mi === 1) return App.simOk();
+    render();
+  },
+  svSecond(id){
+    if (id !== 'goodnotes') return App.simNo('Für unser Training: Wähle GoodNotes.');
+    const T = App._sv;
+    T.chooser = false; T.second = 'goodnotes';
+    if (MS(mkey()).mi === 2) return App.simOk();
+    render();
+  }
+};
+
+/* ============================================================
+   Gesten-Erkennung auf dem Übungsfeld
+   (Touch + Maus-Fallback, damit auch am PC testbar)
+   ============================================================ */
+function bindGestenPad(){
+  const x = MS('s1_gesten'); if (!x.done) x.done = [];
+  const idx = nextGesteIdx(x);
+  if (idx < 0) return;
+  const g = GESTEN[idx];
+
+  if (g.id === 'scroll'){
+    const box = document.getElementById('scrollbox');
+    if (!box) return;
+    box.addEventListener('scroll', function onS(){
+      if (box.scrollTop + box.clientHeight >= box.scrollHeight - 8){
+        box.removeEventListener('scroll', onS);
+        App.gesteOk('scroll');
+      }
+    });
+    return;
+  }
+
+  const pad = document.getElementById('pad');
+  if (!pad) return;
+
+  // Safari-Seitenzoom auf dem Pad unterbinden
+  pad.addEventListener('gesturestart', e => e.preventDefault());
+
+  let downX = 0, downY = 0, downT = 0, lastTap = 0;
+  let pinchStart = 0, lastMoveT = 0, mvX = 0, mvY = 0, fromBottom = false, mouseDown = false;
+  const icon = document.getElementById('padicon');
+  function setHint(msg){
+    const hint = document.getElementById('padhint');
+    if (hint) hint.textContent = msg;
+  }
+  function onDown(x2, y2){
+    downX = x2; downY = y2; downT = Date.now();
+    lastMoveT = downT; mvX = x2; mvY = y2;
+    const r = pad.getBoundingClientRect();
+    fromBottom = (y2 > r.bottom - r.height * 0.3);
+  }
+  function onMove(x2, y2){
+    if (Math.hypot(x2 - mvX, y2 - mvY) > 6){ lastMoveT = Date.now(); mvX = x2; mvY = y2; }
+  }
+  function onUp(x2, y2){
+    const dx = x2 - downX, dy = y2 - downY;
+    const dist = Math.hypot(dx, dy);
+    const now = Date.now();
+    if (g.id === 'home' || g.id === 'switcher'){
+      if (dy < -60 && Math.abs(dy) > Math.abs(dx)){
+        if (!fromBottom) return setHint('Starte ganz unten am Rand!');
+        if (g.id === 'home') return App.gesteOk('home');
+        if (now - lastMoveT >= 280) return App.gesteOk('switcher');
+        return setHint('Gut gewischt! Aber halte am Ende kurz an, bevor du loslässt.');
+      }
+      return;
+    }
+    if (dist < 18 && now - downT < 400){                       // Tap
+      if (g.id === 'tap') return App.gesteOk('tap');
+      if (g.id === 'dbl'){
+        if (now - lastTap < 380){ lastTap = 0; return App.gesteOk('dbl'); }
+        lastTap = now;
+      }
+      return;
+    }
+    if (g.id === 'swipe'   && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) return App.gesteOk('swipe');
+    if (g.id === 'swipeup' && dy < -60          && Math.abs(dy) > Math.abs(dx)) return App.gesteOk('swipeup');
+  }
+
+  pad.addEventListener('touchstart', e => {
+    if (e.touches.length === 2){
+      pinchStart = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY);
+    } else if (e.touches.length === 1){
+      onDown(e.touches[0].clientX, e.touches[0].clientY);
+    }
+  }, { passive: true });
+
+  pad.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY);
+    if (g.id === 'pinch' && e.touches.length === 2 && pinchStart > 0){
+      const d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY);
+      const ratio = d / pinchStart;
+      if (icon) icon.style.transform = 'scale(' + Math.min(2.2, Math.max(.6, ratio)) + ')';
+      if (ratio > 1.45){ pinchStart = 0; App.gesteOk('pinch'); }
+    }
+  }, { passive: false });
+
+  pad.addEventListener('touchend', e => {
+    if (e.changedTouches.length === 1 && e.touches.length === 0)
+      onUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+  });
+
+  // Maus-Fallback für Tests am PC
+  pad.addEventListener('mousedown', e => { mouseDown = true; onDown(e.clientX, e.clientY); });
+  pad.addEventListener('mousemove', e => { if (mouseDown) onMove(e.clientX, e.clientY); });
+  pad.addEventListener('mouseup',   e => { mouseDown = false; onUp(e.clientX, e.clientY); });
+  if (g.id === 'pinch'){
+    // Am PC: Strg + Mausrad simuliert die Zoom-Geste
+    pad.addEventListener('wheel', e => {
+      if (e.ctrlKey){ e.preventDefault(); if (e.deltaY < 0) App.gesteOk('pinch'); }
+    }, { passive: false });
+    if (!('ontouchstart' in window)){
+      const hint = document.getElementById('padhint');
+      if (hint) hint.textContent = 'Am PC: Strg gedrückt halten und Mausrad nach oben drehen';
+    }
+  }
+}
+
+/* ============================================================
+   Kontrollzentrum: Gesten und Regler
+   ============================================================ */
+function bindCcsim(){
+  const scr = document.getElementById('ccscr');
+  if (!scr) return;
+  scr.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  const T = App._cc;
+  let sx = 0, sy = 0, tracking = false;
+  scr.addEventListener('pointerdown', e => {
+    if (e.target.closest('.ccpanel')) return;
+    const r = scr.getBoundingClientRect();
+    sx = e.clientX; sy = e.clientY;
+    tracking = !T.open && (e.clientX > r.left + r.width * 0.55) && (e.clientY < r.top + r.height * 0.3);
+  });
+  scr.addEventListener('pointermove', e => {
+    if (tracking && e.clientY - sy > 55){
+      tracking = false;
+      T.open = true;
+      App._ccSup = true;
+      const x = MS(mkey());
+      if (x.mi === 0) App.simOk(); else render();
+    }
+  });
+  scr.addEventListener('pointerup', () => { tracking = false; });
+  scr.addEventListener('click', e => {
+    if (App._ccSup){ App._ccSup = false; return; }
+    if (!T.open || e.target.closest('.ccpanel')) return;
+    const x = MS(mkey());
+    if (x.mi === 3){
+      if (T.moon) return App.simNo('Schalte zuerst "Nicht stören" aus: Tippe den Mond.');
+      T.open = false;
+      return App.simOk();
+    }
+    T.open = false; render();
+  });
+  ['ccb', 'ccv'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let drag = false;
+    function setV(e){
+      const r = el.getBoundingClientRect();
+      let v = Math.round(100 * (r.bottom - e.clientY) / r.height);
+      v = Math.max(0, Math.min(100, v));
+      if (id === 'ccb') T.b = v; else T.vol = v;
+      const f = el.querySelector('.fill');
+      if (f) f.style.height = v + '%';
+      const x = MS(mkey());
+      if (id === 'ccb' && x.mi === 1 && v >= 88) App.simOk();
+    }
+    el.addEventListener('pointerdown', e => { drag = true; try{ el.setPointerCapture(e.pointerId); }catch(err){} setV(e); });
+    el.addEventListener('pointermove', e => { if (drag) setV(e); });
+    el.addEventListener('pointerup', () => { drag = false; });
+  });
+}
+
+/* ============================================================
+   Scanner: Ecken ziehen
+   ============================================================ */
+function bindScansim(){
+  const area = document.getElementById('scarea');
+  if (!area) return;
+  area.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  const T = App._sc;
+  const TGT = [[22, 16], [78, 16], [78, 84], [22, 84]];
+  T.c.forEach((p, i) => {
+    const el = document.getElementById('sch' + i);
+    if (!el) return;
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      const mv = ev => {
+        const r = area.getBoundingClientRect();
+        let px = 100 * (ev.clientX - r.left) / r.width;
+        let py = 100 * (ev.clientY - r.top) / r.height;
+        px = Math.max(2, Math.min(98, px)); py = Math.max(2, Math.min(98, py));
+        T.c[i] = [px, py];
+        el.style.left = px + '%'; el.style.top = py + '%';
+        const poly = document.getElementById('scpoly');
+        if (poly) poly.setAttribute('points', T.c.map(q => q[0] + ',' + q[1]).join(' '));
+      };
+      const up = () => {
+        el.removeEventListener('pointermove', mv);
+        el.removeEventListener('pointerup', up);
+        const near = T.c.every((q, j) => Math.hypot(q[0] - TGT[j][0], q[1] - TGT[j][1]) < 9);
+        if (near && !T.aligned){ T.aligned = true; render(); }
+      };
+      el.addEventListener('pointermove', mv);
+      el.addEventListener('pointerup', up);
+    });
+  });
+}
+
+/* ============================================================
+   Split View: Trennlinie ziehen
+   ============================================================ */
+function bindSplitsim(){
+  const div = document.getElementById('svdiv');
+  const wrap = document.getElementById('svwrap');
+  if (!div || !wrap) return;
+  div.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  div.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    try{ div.setPointerCapture(e.pointerId); }catch(err){}
+    const T = App._sv;
+    let moved = false;
+    const mv = ev => {
+      const r = wrap.getBoundingClientRect();
+      let pct = Math.round(100 * (ev.clientX - r.left) / r.width);
+      pct = Math.max(25, Math.min(75, pct));
+      T.ratio = pct; moved = true;
+      const first = wrap.querySelector('.svapp');
+      if (first) first.style.width = pct + '%';
+    };
+    const up = () => {
+      div.removeEventListener('pointermove', mv);
+      div.removeEventListener('pointerup', up);
+      const x = MS(mkey());
+      if (moved && x.mi === 3){
+        if (Math.abs(T.ratio - 50) <= 7) App.simOk();
+        else App.simNo('Fast! Zieh die Linie genauer in die Mitte.');
+      }
+    };
+    div.addEventListener('pointermove', mv);
+    div.addEventListener('pointerup', up);
+  });
+}
+
+/* ============================================================
+   Konfetti
+   ============================================================ */
+function confetti(){
+  const host = document.getElementById('confetti');
+  if (!host) return;
+  host.innerHTML = '';
+  const farben = ['#2E75B6','#548235','#C55A11','#E6B422','#8E44AD','#2E8540'];
+  for (let i = 0; i < 70; i++){
+    const s = document.createElement('span');
+    s.style.left = (Math.random() * 100) + 'vw';
+    s.style.background = farben[i % farben.length];
+    s.style.animationDuration = (2.2 + Math.random() * 1.8) + 's';
+    s.style.animationDelay = (Math.random() * .9) + 's';
+    s.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)';
+    host.appendChild(s);
+  }
+  setTimeout(() => { host.innerHTML = ''; }, 5200);
+}
+
+/* ============================================================
+   Render-Dispatcher
+   ============================================================ */
+const VIEWS = {
+  gesten: viewGesten, setsim: viewSetsim, ccsim: viewCcsim, homesim: viewHomesim,
+  filesim: viewFilesim, fotosim: viewFotosim, safsim: viewSafsim, iservsim: viewIservsim,
+  passsim: viewPasssim, keysim: viewKeysim, fixsim: viewFixsim, pagsim: viewPagsim,
+  scansim: viewScansim, splitsim: viewSplitsim
+};
+function render(){
+  const el = document.getElementById('app');
+  let h = '';
+  if (S.view === 'hub') h = viewHub();
+  else if (S.view === 'station') h = viewStation();
+  else if (S.view === 'badge') h = viewBadge();
+  else if (S.view === 'zert') h = viewZert();
+  else if (S.view === 'code') h = viewCode();
+  else if (S.view === 'mod'){
+    const m = mod(S.st, S.md);
+    if (!m){ S.view = 'station'; h = viewStation(); }
+    else {
+      const V = VIEWS[m.type];
+      h = V ? V(m) : viewStation();
+    }
+  }
+  else h = viewHub();
+  el.innerHTML = h;
+  if (S.view === 'mod'){
+    const m = mod(S.st, S.md);
+    if (m){
+      if (m.type === 'gesten') bindGestenPad();
+      if (m.type === 'homesim'){ if (m.variant === 'widget') bindWidgetsim(); else bindHomesim(); }
+      if (m.type === 'ccsim') bindCcsim();
+      if (m.type === 'scansim') bindScansim();
+      if (m.type === 'splitsim') bindSplitsim();
+      const inp = document.getElementById('fsin');
+      if (inp && !inp.value) inp.focus();
+    }
+  }
+  window.scrollTo(0, 0);
+}
+render();
+
+/* ============================================================
+   Offline-Betrieb: Service Worker anmelden.
+   Nach dem ersten Öffnen läuft die App ohne WLAN weiter.
+   Läuft nur über https oder localhost - beim Öffnen per
+   Doppelklick (file://) wird der Teil einfach übersprungen.
+   ============================================================ */
+if ('serviceWorker' in navigator && location.protocol !== 'file:'){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Cache weiterarbeiten */ });
+  });
+  /* Nur bei einer NEUEN Fassung neu laden, nicht beim allerersten
+     Anmelden - sonst würde die App beim ersten Start doppelt starten. */
+  const hatteSW = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hatteSW || reloading) return;
+    reloading = true;
+    location.reload();   // neue Fassung übernehmen, Fortschritt bleibt im localStorage
+  });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Alte Fassungen: liegen nur lokal als Sicherung und gehoeren nicht ins Netz.
+_archiv/
+
+# Hilfsskript, wird zum Betrieb der App nicht gebraucht.
+make_icons.py
+
+# Windows-Kram
+Thumbs.db
+desktop.ini

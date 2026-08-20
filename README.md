@@ -1,0 +1,68 @@
+# iPad-Führerschein
+
+Übungs-App zum Methodentraining iPad, Jahrgang 7 (Oberschule Niedersachsen).
+
+21 Module in 6 Stationen, alle als Simulatoren: Gesten, Einstellungen, Kontrollzentrum,
+Home-Bildschirm, Dateien, Kamera, Safari, IServ, Passwörter, Keynote, Pages, Scanner,
+Split View, Widgets. Die App prüft jede Handlung selbst, es wird nichts abgehakt.
+
+- **Keine Konten, kein Server, keine Datenübertragung.** Der Lernfortschritt liegt
+  ausschließlich lokal auf dem Gerät (`localStorage`).
+- **Läuft offline**, sobald sie einmal mit Netz geöffnet wurde (Service Worker).
+- **Eine einzige HTML-Datei** plus Icons und Manifest.
+
+## Veröffentlichen (GitHub Pages)
+
+Einmalig, damit die iPads eine https-Adresse haben. Über http sperrt Safari sowohl
+den Offline-Betrieb als auch den dauerhaften Speicher.
+
+1. Auf github.com ein neues Repository anlegen, zum Beispiel `ipad-fuehrerschein`.
+   Sichtbarkeit **public** (GitHub Pages braucht das im kostenlosen Tarif).
+2. Diesen Ordner hochladen. Entweder per Drag-and-drop im Browser oder so:
+
+   ```
+   git remote add origin https://github.com/DEINNAME/ipad-fuehrerschein.git
+   git branch -M main
+   git push -u origin main
+   ```
+
+3. Im Repository unter **Settings → Pages** als Quelle `main` und `/ (root)` wählen.
+   Nach ein bis zwei Minuten steht die Adresse dort.
+4. Die Adresse in `..\Verteilung\app_url.txt` eintragen, dann:
+
+   ```
+   python ..\Verteilung\make_webclip.py --schule "Name der Schule"
+   node ..\create_materials_v4.js
+   ```
+
+   Damit entstehen das Web-Clip-Profil fürs MDM, der QR-Code und alle Dokumente
+   mit der richtigen Adresse.
+
+## Nach jeder Änderung an der App
+
+In `sw.js` die Zeile `const VERSION = 'v4.1';` hochzählen, zum Beispiel auf `'v4.2'`.
+
+Ohne das behalten die iPads durch den Offline-Speicher dauerhaft die alte Fassung.
+Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.
+
+## Aufbau von index.html
+
+| Bereich | Was dort steht |
+|---|---|
+| `PLATTFORM` | Name der Schulplattform, wirkt auf Station 3 und alle Texte |
+| `STATIONS` | Alle Inhalte: Stationen, Module, Aufträge. Hier werden Texte geändert. |
+| `VIEWS` | Ordnet jedem Modultyp seine Simulator-Funktion zu |
+| `App.simOk` / `App.simNo` | Auftrag geschafft bzw. falsche Handlung mit Erklärung |
+| Fortschritts-Code | `codeMake`, `codeParse`, `codeApply` samt Prüfsumme |
+
+Fortschritt zurücksetzen (versteckt): 5-mal schnell auf den Titel
+„iPad-Führerschein“ im Startbildschirm tippen.
+
+## Lokal testen
+
+```
+python -m http.server 8123
+```
+
+Dann `http://localhost:8123` öffnen. Über localhost funktioniert der Service Worker,
+über `http://192.168.x.x` nicht.
