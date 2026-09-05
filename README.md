@@ -40,7 +40,7 @@ den Offline-Betrieb als auch den dauerhaften Speicher.
 
 ## Nach jeder Änderung an der App
 
-In `sw.js` die Zeile `const VERSION = 'v4.2';` hochzählen, zum Beispiel auf `'v4.3'`.
+In `sw.js` die Zeile `const VERSION = 'v4.3';` hochzählen, zum Beispiel auf `'v4.4'`.
 
 Ohne das behalten die iPads durch den Offline-Speicher dauerhaft die alte Fassung.
 Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.
@@ -54,6 +54,13 @@ Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.
 | `VIEWS` | Ordnet jedem Modultyp seine Simulator-Funktion zu |
 | `App.simOk` / `App.simNo` | Auftrag geschafft bzw. falsche Handlung mit Erklärung |
 | Fortschritts-Code | `codeMake`, `codeParse`, `codeApply` samt Prüfsumme |
+
+## Hintergrundbild
+
+`bg-panorama.jpg` ist die Tapete hinter der App und gleichzeitig das Hintergrundbild
+im Home-Bildschirm- und Kontrollzentrum-Simulator. Eigenes Foto: Datei gleichen
+Namens in den App-Ordner legen (quer, ca. 1800 px breit, ruhiges Motiv). Die
+IServ-Ansicht bleibt bewusst ohne Bild, weil sie die Weboberfläche nachbaut.
 
 Fortschritt zurücksetzen (versteckt): 5-mal schnell auf den Titel
 „iPad-Führerschein“ im Startbildschirm tippen.

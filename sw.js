@@ -9,7 +9,7 @@
    VERSION unten hochzählen (z. B. 'v4.1'). Nur dann holen sich
    die iPads der Schülerinnen und Schüler die neue Fassung.
    ============================================================ */
-const VERSION = 'v4.2';
+const VERSION = 'v5.0';
 const CACHE = 'ipadfs-' + VERSION;
 
 const ASSETS = [
@@ -19,7 +19,8 @@ const ASSETS = [
   './icon-192.png',
   './icon-512.png',
   './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './apple-touch-icon.png',
+  './bg-panorama.jpg'
 ];
 
 /* Installieren: alles einmal in den Cache legen */
