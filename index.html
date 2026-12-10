@@ -238,7 +238,7 @@ input[type=range]{accent-color:var(--mid)}
 .sim{border:none;border-radius:22px;background:#fff;overflow:hidden;position:relative;
   box-shadow:0 1px 3px rgba(16,32,52,.14),0 16px 36px rgba(16,32,52,.20),0 0 0 .5px rgba(60,60,67,.16);
   user-select:none;-webkit-user-select:none}
-/* ---- Tipp-Knopf und Zeige-Pfeil ---- */
+/* ---- Tipp-Button und Zeige-Pfeil ---- */
 .tippzeile{display:flex;align-items:center;gap:9px;margin-top:9px;flex-wrap:wrap}
 .tippbtn{
   border:none;border-radius:9px;padding:7px 13px;font-family:inherit;font-size:14px;font-weight:700;
@@ -652,6 +652,9 @@ input[type=range]{accent-color:var(--mid)}
    ============================================================ */
 const KEY = 'mtipad_v1';
 const PLATTFORM = 'IServ';   // Name der Schulplattform, hier zentral anpassbar
+/* Beispiel-Dateinamen (Muster Datum_Fach_Thema) nehmen das aktuelle Jahr,
+   damit die Aufträge in jedem Schuljahr stimmen. */
+const JAHR = String(new Date().getFullYear());
 
 function freshState(){ return { v:2, view:'hub', st:'s1', md:null, name:'', m:{}, pruef:null, meister:{ best:0 } }; }
 let S = freshState();
@@ -747,7 +750,7 @@ const STATIONS = [
         { t:'Lege einen neuen Ordner an. Nenne ihn: Schule', hint:'Tippe auf "+ Ordner".' },
         { t:'Gehe in den Ordner "Schule". Lege dort 3 Ordner an: Mathe, Englisch, Deutsch', hint:'' },
         { t:'Räum auf! Verschiebe die 4 Dateien in die richtigen Fach-Ordner.', hint:'Datei antippen, dann "Verschieben" wählen.' },
-        { t:'Benenne die Datei "IMG_2041.jpg" um. Neuer Name: 2027-02_Mathe_Tafelbild', hint:'Datei antippen, dann "Umbenennen". Regel: Datum_Fach_Thema. So findest du alles wieder!' },
+        { t:'Benenne die Datei "IMG_2041.jpg" um. Neuer Name: ' + JAHR + '-02_Mathe_Tafelbild', hint:'Datei antippen, dann "Umbenennen". Regel: Datum_Fach_Thema. So findest du alles wieder!' },
         { t:'Finde mit der Suche die Vokabel-Datei. Tippe sie im Suchergebnis an.', hint:'Tippe auf "Suchen" und gib einen Teil des Namens ein.' },
         { t:'Ordner dürfen Unterordner haben. Geh in Schule › Englisch und lege dort den Ordner "Vokabeln" an.', hint:'Erst in den Ordner Englisch hineingehen, dann "+ Ordner".' },
         { t:'Eine Werbe-Datei liegt herum. Lösche "Werbung_Gewinnspiel.pdf".', hint:'Datei antippen, dann "Löschen". Sie wandert in "Zuletzt gelöscht" und ist nicht sofort weg.' }
@@ -755,11 +758,11 @@ const STATIONS = [
     { id:'foto', type:'fotosim', e:'📷', t:'Kamera-Training', sub:'Foto, Screenshot, richtig sichern',
       intro:'Übungs-Kamera: Fotografiere die Tafel und bring das Bild an den richtigen Ort. Genau so geht es nachher am echten iPad.',
       missions:[
-        { t:'Fotografiere die Tafel: Tippe auf den runden Auslöser.', hint:'Der große weiße Knopf unten.' },
+        { t:'Fotografiere die Tafel: Tippe auf den runden Auslöser.', hint:'Der große weiße Button unten.' },
         { t:'Mach einen Screenshot: Drücke die Obere Taste und die Lauter-Taste gleichzeitig.', hint:'Die zwei grauen Tasten oben. Wirklich gleichzeitig!' },
         { t:'Öffne dein Tafel-Foto (kleines Bild unten links) und tippe auf Teilen, dann "In Dateien sichern".', hint:'Das Teilen-Symbol ist das Viereck mit dem Pfeil.' },
         { t:'Wähle den richtigen Ordner: Schule, dann Mathe. Dann "Hier sichern".', hint:'' },
-        { t:'Gib dem Foto einen guten Namen. Muster: Datum_Fach_Thema', hint:'Zum Beispiel: 2027-02_Mathe_Tafelbild' },
+        { t:'Gib dem Foto einen guten Namen. Muster: Datum_Fach_Thema', hint:'Zum Beispiel: ' + JAHR + '-02_Mathe_Tafelbild' },
         { t:'Zeig, dass du es kannst: Geh zurück zur Kamera und mach noch einen Screenshot - diesmal ohne Hilfe.', hint:'Obere Taste und Lauter-Taste gleichzeitig.' },
         { t:'Unten links liegt die Screenshot-Vorschau. Tippe sie an und sichere den Screenshot in Fotos.', hint:'Die Vorschau verschwindet von allein - dann ist der Screenshot trotzdem gesichert.' }
       ] },
@@ -769,7 +772,7 @@ const STATIONS = [
         { t:'Entpacke die ZIP-Datei "Fotos_Wandertag.zip": Tippe sie an und wähle "Entpacken".', hint:'Eine ZIP ist ein gepackter Ordner voller Dateien.' },
         { t:'Mach den Ordner "Schule" zum Favoriten: Halte ihn gedrückt und wähle den Stern.', hint:'Gedrückt halten, bis das Menü kommt.' },
         { t:'Blitz-Suche: Finde das Strand-Foto und öffne es.', hint:'Es liegt tief in den Ordnern. Die Suche findet es sofort.' },
-        { t:'Ordner-Namen darfst du ändern. Benenne "Fotos_Wandertag" um in: 2027-05_Wandertag', hint:'Ordner gedrückt halten, dann "Umbenennen". Datum zuerst - dann sortiert sich alles von allein.' },
+        { t:'Ordner-Namen darfst du ändern. Benenne "Fotos_Wandertag" um in: ' + JAHR + '-05_Wandertag', hint:'Ordner gedrückt halten, dann "Umbenennen". Datum zuerst - dann sortiert sich alles von allein.' },
         { t:'Aus Versehen gelöscht? Geh in "Zuletzt gelöscht" und hole "Bus Abfahrt.jpg" zurück.', hint:'Gelöschte Dateien bleiben 30 Tage dort liegen.' }
       ] }
   ]},
@@ -832,7 +835,7 @@ const STATIONS = [
         { t:'Stelle einen Übergang ein. Denk dran: dezent und für alle Folien gleich.', hint:'Welcher Übergang lenkt wohl am wenigsten ab?' },
         { t:'Spiele deine Präsentation ab (▶) und tippe dich bis zum Ende durch.', hint:'' },
         { t:'Auf deine zweite Folie gehören Stichpunkte. Tippe auf "＋ Text" und schreib drei kurze Stichpunkte hinein.', hint:'Stichpunkte, keine Sätze. Trenne sie mit Komma oder Bindestrich.' },
-        { t:'Profi-Trick für den Vortrag: Schreib dir unter "🗒️ Notizen" einen Merksatz. Den siehst nur du.', hint:'Referentennotizen sind dein Spickzettel - das Publikum sieht sie nie.' }
+        { t:'Profi-Trick für den Vortrag: Schreib dir unter "🗒️ Notizen" einen Merksatz. Den siehst nur du.', hint:'Moderatornotizen sind dein Spickzettel - das Publikum sieht sie nie.' }
       ] },
     { id:'klinik', type:'fixsim', variant:'folien', e:'🩹', t:'Folien-Klinik', sub:'Rette sechs kaputte Folien',
       intro:'Diese Folien hat jemand richtig verhauen. Repariere sie! So lernst du nebenbei, was eine gute Folie ausmacht.',
@@ -842,7 +845,7 @@ const STATIONS = [
         { t:'Patient 3: Gelbe Schrift auf weißem Grund! Wähle eine Farbe, die man wirklich lesen kann.', hint:'Dunkle Schrift auf hellem Grund.' },
         { t:'Patient 4: Effekt-Chaos! Tippe die Übergänge an und stelle für ALLE Folien "Sanft" ein.', hint:'Ein dezenter Übergang für alle. Weniger ist mehr.' },
         { t:'Patient 5: Die Folie hat gar keinen Titel. Tippe das leere Titelfeld an und gib eine kurze Überschrift ein.', hint:'Kurz halten: höchstens drei bis vier Wörter.' },
-        { t:'Patient 6: Das Bild ist in die Breite gezogen. Stell das richtige Seitenverhältnis wieder her.', hint:'Verzerrte Bilder wirken unprofessionell. Es gibt genau einen richtigen Knopf.' }
+        { t:'Patient 6: Das Bild ist in die Breite gezogen. Stell das richtige Seitenverhältnis wieder her.', hint:'Verzerrte Bilder wirken unprofessionell. Es gibt genau einen richtigen Button.' }
       ] },
     { id:'regie', profi:true, type:'keysim', variant:'profi', e:'⭐', t:'Profi: Folien-Regie', sub:'Ordnen, duplizieren, aufräumen',
       intro:'Profi-Mission: Die Präsentation ist fast fertig, aber die Folien sind durcheinander. Bring Ordnung rein!',
@@ -875,7 +878,7 @@ const STATIONS = [
       intro:'Diese Texte tun beim Lesen weh. Repariere sie - danach weißt du für immer, wie gute Texte aussehen.',
       missions:[
         { t:'Patient 1: DER TEXT SCHREIT! Tippe auf "Aa", um normale Groß- und Kleinschreibung einzuschalten.', hint:'Nur Großbuchstaben wirken wie Schreien und lesen sich schwer.' },
-        { t:'Patient 2: Eine Textwand! Tippe auf die zwei ¶-Stellen, wo ein neuer Absatz anfangen soll.', hint:'Neues Thema = neuer Absatz.' },
+        { t:'Patient 2: Eine Textwüste! Tippe auf die zwei ¶-Stellen, wo ein neuer Absatz anfangen soll.', hint:'Neues Thema = neuer Absatz.' },
         { t:'Patient 3: Regenbogen-Text! Wähle EINE gut lesbare Farbe für den ganzen Text.', hint:'Bunt lenkt ab. Ruhig und dunkel liest sich am besten.' },
         { t:'Patient 4: Ein Bandwurmsatz ohne Ende! Tippe an die zwei Stellen, an denen ein Punkt hingehört.', hint:'Immer wenn ein neuer Gedanke anfängt, gehört ein Punkt hin.' }
       ] },
@@ -902,18 +905,18 @@ const STATIONS = [
         { t:'Richte den Scan aus: Ziehe die 4 blauen Punkte genau auf die Ecken des Blattes. Dann "Scan behalten".', hint:'Je genauer die Ecken, desto besser das PDF.' },
         { t:'Sichere den Scan: Teilen, "In Dateien sichern", dann Schule > Mathe.', hint:'' },
         { t:'Arbeitsblätter haben zwei Seiten. Scanne die Rückseite dazu, damit ein PDF mit zwei Seiten entsteht.', hint:'Wieder 📎, dann "Dokumente scannen" - der Scan wird angehängt.' },
-        { t:'Zum Schluss der Name: Benenne das PDF um in 2027-05_Mathe_Bruchrechnen.', hint:'Datum_Fach_Thema - wie in Station 2.' }
+        { t:'Zum Schluss der Name: Benenne das PDF um in ' + JAHR + '-05_Mathe_Bruchrechnen.', hint:'Datum_Fach_Thema - wie in Station 2.' }
       ] },
     { id:'split', type:'splitsim', e:'🪟', t:'Split-View-Training', sub:'Zwei Apps nebeneinander',
       intro:'Mit zwei Apps nebeneinander kannst du nachschlagen UND mitschreiben. Seit iPadOS 26 geht das über "Apps als Fenster" und die drei farbigen Punkte oben links in jedem Fenster.',
       missions:[
         { t:'Zwei Apps nebeneinander gehen nur mit "Apps als Fenster". Öffne "Multitasking & Gesten" und wähle "Apps als Fenster".', hint:'Mit "Vollbild-Apps" zeigt das iPad immer nur eine App.', ziel:["svMode('fenster')", "svSet('mt')"] },
         { t:'Öffne Safari.', hint:'', ziel:["svOpen('safari')"] },
-        { t:'Halte oben links die drei farbigen Punkte von Safari gedrückt und wähle "Links". Safari rückt nach links.', hint:'Nur antippen zeigt drei Tasten. Gedrückt HALTEN öffnet das Menü zum Anordnen.', ziel:["svTile('links')", '#svctl'] },
+        { t:'Halte oben links die drei farbigen Punkte von Safari gedrückt und wähle "Links". Safari rückt nach links.', hint:'Nur antippen zeigt drei Buttons. Gedrückt HALTEN öffnet das Menü zum Anordnen.', ziel:["svTile('links')", '#svctl'] },
         { t:'Rechts erscheint jetzt der Home-Bildschirm. Tippe auf "Notizen" als zweite App.', hint:'Die zweite App füllt die freie Hälfte.', ziel:["svSecond('notizen')"] },
         { t:'Gib Safari mehr Platz: Ziehe den Balken in der Mitte nach rechts, bis Safari ungefähr zwei Drittel einnimmt.', hint:'Den grauen Balken zwischen den Apps anfassen und ziehen.', ziel:['#svdiv'] },
         { t:'Der Königstrick: Zieh den markierten Satz aus Safari hinüber in deine Notiz.', hint:'Den gelben Textschnipsel gedrückt halten und nach rechts in die Notiz ziehen.', ziel:['#svchip'] },
-        { t:'Fertig mit dem Nachschlagen: Tippe bei Safari auf die drei Punkte und dann auf die grüne Taste. Safari füllt wieder den ganzen Bildschirm.', hint:'Grün heißt: groß machen.', ziel:['svZoom()', '#svctl'] }
+        { t:'Fertig mit dem Nachschlagen: Tippe bei Safari auf die drei Punkte und dann auf den grünen Button. Safari füllt wieder den ganzen Bildschirm.', hint:'Grün heißt: groß machen.', ziel:['svZoom()', '#svctl'] }
       ] },
     { id:'widgets', profi:true, type:'homesim', variant:'widget', e:'⭐', t:'Profi: Widget-Werkstatt', sub:'Dein Home-Bildschirm, dein Cockpit',
       intro:'Profi-Mission: Widgets zeigen dir Infos direkt auf dem Home-Bildschirm, ohne dass du eine App öffnen musst.',
@@ -974,7 +977,7 @@ const BONUS = [
     { id:'notizen', type:'notesim', e:'📝', t:'Notizen-Profi', sub:'Checkliste, Tabelle, Stift, Schnellnotiz',
       intro:'Die Notizen-App ist dein digitales Kladdenheft. Sie kann viel mehr als Text: Häkchen, Tabellen, Handschrift - und sie ist immer nur eine Wischbewegung entfernt.',
       missions:[
-        { t:'Lege eine neue Notiz an.', hint:'Der Stift-Knopf oben rechts.', ziel:["ntNeu()"] },
+        { t:'Lege eine neue Notiz an.', hint:'Der Stift-Button oben rechts.', ziel:["ntNeu()"] },
         { t:'Schreib als erste Zeile den Titel: Hausaufgaben', hint:'Die erste Zeile wird automatisch zur Überschrift.' },
         { t:'Mach aus den drei Zeilen eine Checkliste: Tippe auf ☑︎.', hint:'Das Häkchen-Symbol in der Leiste über der Notiz.', ziel:["ntCheck()"] },
         { t:'Hake die erledigte Aufgabe ab: Vokabeln lernen.', hint:'Einfach auf den leeren Kreis tippen.' },
@@ -1049,7 +1052,7 @@ const BONUS = [
     { id:'planen', type:'plansim', e:'🗓️', t:'Erinnerungen und Kalender', sub:'Nichts mehr vergessen',
       intro:'Hausaufgaben, Tests, Sportzeug: Dein iPad merkt es sich für dich - aber nur, wenn du es einträgst. Zwei Apps, sieben Handgriffe.',
       missions:[
-        { t:'Lege in Erinnerungen einen neuen Eintrag an: Mathe S. 42', hint:'Der Knopf ＋ Neu oben.', ziel:["plNeuDlg()"] },
+        { t:'Lege in Erinnerungen einen neuen Eintrag an: Mathe S. 42', hint:'Der Button ＋ Neu oben.', ziel:["plNeuDlg()"] },
         { t:'Gib dem Eintrag einen Termin: morgen, 16:00 Uhr.', hint:'Eintrag antippen, dann Erinnerung wählen.' },
         { t:'Sportzeug einpacken ist erledigt. Hake es ab.', hint:'Auf den Kreis links tippen.', ziel:["plHaken('sport')"] },
         { t:'Wechsle oben zum Kalender.', hint:'', ziel:["plApp('kal')"] },
@@ -1064,7 +1067,7 @@ const BONUS = [
         { t:'Suche auf dieser Seite nach dem Wort Magma: Teilen ⬆️, dann Auf dieser Seite suchen.', hint:'So musst du keinen langen Text durchlesen.', ziel:["sfShare()"] },
         { t:'Schalte die Leseansicht ein (Aa). Werbung weg, Schrift größer.', hint:'Das Aa sitzt links in der Adressleiste.', ziel:["sfReader()"] },
         { t:'Sichere die Seite als PDF in Schule › Erdkunde. Dann kannst du sie auch ohne WLAN lesen.', hint:'Teilen ⬆️, dann Als PDF sichern.', ziel:["sfShare()"] },
-        { t:'Lege eine Tab-Gruppe Referat an, damit deine Recherche zusammenbleibt.', hint:'Der Knopf 🗂️ Gruppe neben den Tabs.', ziel:["sfGrpDlg()"] }
+        { t:'Lege eine Tab-Gruppe Referat an, damit deine Recherche zusammenbleibt.', hint:'Der Button 🗂️ Gruppe neben den Tabs.', ziel:["sfGrpDlg()"] }
       ] }
   ]}
 ];
@@ -1177,11 +1180,11 @@ function allComplete(){ return STATIONS.every(stComplete); }
 /* ============================================================
    Fortschritts-Code
 
-   Warum: Zwischen Methodentraining 2 (Februar) und 3 (Mai) liegen
-   drei Monate. Der Browser darf lokale Daten in dieser Zeit löschen.
-   Ohne Absicherung wären im Mai alle Abzeichen aus dem Februar weg
-   und niemand bekäme die Urkunde. Deshalb zeigt die App einen kurzen
-   Code: aufs Arbeitsblatt schreiben, im Mai einmal eintippen, fertig.
+   Warum: Zwischen Methodentraining 2 und 3 liegen rund drei Monate.
+   Der Browser darf lokale Daten in dieser Zeit löschen. Ohne
+   Absicherung wären im MT3 alle Abzeichen aus dem MT2 weg und
+   niemand bekäme die Urkunde. Deshalb zeigt die App einen kurzen
+   Code: aufs Arbeitsblatt schreiben, beim nächsten Mal eintippen.
 
    Aufbau: 12 Bit Fortschritt (pro Station 1 Bit "geschafft" und
    1 Bit "Profi-Stern"), dazu 8 Bit Prüfsumme. Zusammen 20 Bit,
@@ -1282,8 +1285,8 @@ function viewHub(){
       if (grp) h += '</div>';
       grp = st.grp;
       h += '<div class="grouplabel">' + (grp === 2
-        ? 'Methodentraining 2 · Februar · iPad-Grundlagen'
-        : 'Methodentraining 3 · Mai · Apps und Praxis') + '</div><div class="list">';
+        ? 'Methodentraining 2 · iPad-Grundlagen'
+        : 'Methodentraining 3 · Apps und Praxis') + '</div><div class="list">';
     }
     h += '<button class="stationcard g'+st.grp+'" onclick="App.goStation(\''+st.id+'\')">' +
          '<div class="emoji">'+st.e+'</div><div class="info"><b>'+(i+1)+'. '+st.t+(stProfi(st)?' ⭐':'')+'</b>' +
@@ -1505,7 +1508,7 @@ function tippStand(){
     ? { frei:true,  txt:'\ud83d\udc49 Stelle zeigen' }
     : { frei:false, txt:'\ud83d\udc49 Stelle zeigen in ' + (TIPP_PFEIL - s2) + ' s' };
 }
-/* Laeuft dauerhaft und beschriftet nur den Knopf neu. Ein voller
+/* Laeuft dauerhaft und beschriftet nur den Button neu. Ein voller
    render() wuerde den Simulator-Zustand im DOM zerstoeren. */
 function tippTick(){
   const b = document.getElementById('tippbtn');
@@ -2000,12 +2003,12 @@ function initFs(m, mi){
   if (m.variant === 'profi'){
     const root = { k:'d', name:'Auf diesem iPad', ch: [] };
     root.ch.push({ k:'d', name:'Schule', fav: mi >= 2, ch: [
-      { k:'d', name:'Mathe', ch: [ fsFile('tafel2', '2027-02_Mathe_Tafelbild.jpg', '🖼️', null) ] },
+      { k:'d', name:'Mathe', ch: [ fsFile('tafel2', JAHR + '-02_Mathe_Tafelbild.jpg', '🖼️', null) ] },
       { k:'d', name:'Englisch', ch: [] },
       { k:'d', name:'Deutsch', ch: [] }
     ]});
     if (mi >= 1){
-      const wt = { k:'d', name: (mi >= 4 ? '2027-05_Wandertag' : 'Fotos_Wandertag'), ch: [
+      const wt = { k:'d', name: (mi >= 4 ? JAHR + '-05_Wandertag' : 'Fotos_Wandertag'), ch: [
         fsFile('strand', 'Strand mit Klasse 7.jpg', '🏖️', null)
       ]};
       /* Auftrag 5 stellt die Datei aus dem Papierkorb wieder her,
@@ -2039,7 +2042,7 @@ function initFs(m, mi){
       const schule = root.ch.find(c => c.name === 'Schule');
       schule.ch.find(c => c.name === f.tgt).ch.push(f);
     } else {
-      if (f.id === 'img' && mi >= 4) f.name = '2027-02_Mathe_Tafelbild.jpg';
+      if (f.id === 'img' && mi >= 4) f.name = JAHR + '-02_Mathe_Tafelbild.jpg';
       root.ch.push(f);
     }
   });
@@ -2107,7 +2110,7 @@ function viewFilesim(m){
   } else if (T.dlg === 'ren'){
     dlg = '<div class="simdlg"><div class="box"><b>Umbenennen</b>' +
       '<p style="font-size:13px;color:var(--muted);margin-top:4px">Gute Namen: Datum_Fach_Thema</p>' +
-      '<input id="fsin" type="text" placeholder="2027-02_Mathe_Tafelbild">' +
+      '<input id="fsin" type="text" placeholder="' + JAHR + '-02_Mathe_Tafelbild">' +
       '<button class="btn" onclick="App.fsRenOk()">Umbenennen</button>' +
       '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
   } else if (T.dlg === 'such'){
@@ -2129,7 +2132,7 @@ function viewFilesim(m){
   } else if (T.dlg === 'foldren'){
     dlg = '<div class="simdlg"><div class="box"><b>Ordner umbenennen</b>' +
       '<p style="font-size:13px;color:var(--muted);margin-top:4px">Gute Ordnernamen fangen mit dem Datum an.</p>' +
-      '<input id="fsin" type="text" placeholder="2027-05_Wandertag">' +
+      '<input id="fsin" type="text" placeholder="' + JAHR + '-05_Wandertag">' +
       '<button class="btn" onclick="App.fsFoldRenOk()">Umbenennen</button>' +
       '<button class="linkbtn" onclick="App.fsDlgClose()">Abbrechen</button></div></div>';
   } else if (T.dlg === 'wieder'){
@@ -2202,7 +2205,7 @@ function viewFotosim(m){
     if (T.ren){
       inner += '<div class="simdlg"><div class="box"><b>Umbenennen</b>' +
         '<p style="font-size:13px;color:var(--muted);margin-top:4px">Muster: Datum_Fach_Thema</p>' +
-        '<input id="fsin" type="text" placeholder="2027-02_Mathe_Tafelbild">' +
+        '<input id="fsin" type="text" placeholder="' + JAHR + '-02_Mathe_Tafelbild">' +
         '<button class="btn" onclick="App.ftRenOk()">Umbenennen</button>' +
         '<button class="linkbtn" onclick="App.ftRenClose()">Abbrechen</button></div></div>';
     }
@@ -2661,7 +2664,7 @@ function viewKeysim(m){
       T.slides.map((s, i) => '<button class="knthumb' + (i === T.cur ? ' on' : '') + '" onclick="App.knCur(' + i + ')">' + (i + 1) + '</button>').join('') +
       '</div><div class="kncanvas"><div class="knslide" style="background:' + bg + ';color:' + fg + '">' + canvas + '</div></div></div>' +
       (T.notiz ? '<div style="background:#EDF1F5;border-top:1px solid #DDE3EA;padding:10px 14px;font-size:13px;color:var(--muted);line-height:1.5">' +
-                 '🗒️ <b>Referentennotiz (sieht nur du):</b> ' + esc(T.notiz) + '</div>' : '');
+                 '🗒️ <b>Moderatornotiz (siehst nur du):</b> ' + esc(T.notiz) + '</div>' : '');
     if (T.dlg === 'title'){
       inner += '<div class="simdlg"><div class="box"><b>Dein Thema</b>' +
         '<input id="fsin" type="text" placeholder="z. B. Mein Lieblingshobby">' +
@@ -2679,7 +2682,7 @@ function viewKeysim(m){
         '<button class="btn" onclick="App.knTextOk()">Einfügen</button>' +
         '<button class="linkbtn" onclick="App.knDlgClose()">Abbrechen</button></div></div>';
     } else if (T.dlg === 'notiz'){
-      inner += '<div class="simdlg"><div class="box"><b>🗒️ Referentennotiz</b>' +
+      inner += '<div class="simdlg"><div class="box"><b>🗒️ Moderatornotiz</b>' +
         '<p style="font-size:13px;color:var(--muted);margin-top:4px">Dein Spickzettel. Das Publikum sieht ihn nie.</p>' +
         '<input id="fsin" type="text" placeholder="Zuerst erzähle ich ...">' +
         '<button class="btn" onclick="App.knNotizOk()">Sichern</button>' +
@@ -3034,7 +3037,7 @@ function viewScansim(m){
     if (T.ren){
       inner += '<div class="simdlg"><div class="box"><b>PDF umbenennen</b>' +
         '<p style="font-size:13px;color:var(--muted);margin-top:4px">Muster: Datum_Fach_Thema</p>' +
-        '<input id="fsin" type="text" placeholder="2027-05_Mathe_Bruchrechnen">' +
+        '<input id="fsin" type="text" placeholder="' + JAHR + '-05_Mathe_Bruchrechnen">' +
         '<button class="btn" onclick="App.scRenOk()">Umbenennen</button>' +
         '<button class="linkbtn" onclick="App.scRenClose()">Abbrechen</button></div></div>';
     }
@@ -4055,7 +4058,7 @@ const App = {
       App._tip.stufe = 1;
       App._tip.t1 = Date.now();
       /* Gibt es ueberhaupt eine Stelle zum Zeigen? Wenn nicht, bleibt
-         es beim Text und der Knopf verschwindet. */
+         es beim Text und der Button verschwindet. */
       App._tip.zeigbar = !!zielEl(cur.ziel);
       saveS(); render();
       return;
@@ -4625,9 +4628,9 @@ const App = {
     T.dlg = null;
     if (!f) return render();
     if (m.variant === 'profi' && x.mi === 3){
-      if (/2027-05/.test(name) && /wandertag/i.test(name)){ f.name = name; return App.simOk(); }
+      if (name.includes(JAHR + '-05') && /wandertag/i.test(name)){ f.name = name; return App.simOk(); }
       render();
-      return App.simNo('Nimm genau den Namen aus dem Auftrag: 2027-05_Wandertag');
+      return App.simNo('Nimm genau den Namen aus dem Auftrag: ' + JAHR + '-05_Wandertag');
     }
     f.name = name; render();
   },
@@ -4755,7 +4758,7 @@ const App = {
     if (!m.variant && x.mi === 3 && f && f.id === 'img'){
       if (/mathe/i.test(name) && /tafelbild/i.test(name)) return App.simOk();
       render();
-      return App.simNo('Denk an das Muster Datum_Fach_Thema, zum Beispiel: 2027-02_Mathe_Tafelbild');
+      return App.simNo('Denk an das Muster Datum_Fach_Thema, zum Beispiel: ' + JAHR + '-02_Mathe_Tafelbild');
     }
     render();
   },
@@ -4839,7 +4842,7 @@ const App = {
       if (x.mi === 4) return App.simOk();
       render();
     } else {
-      App.simNo('Denk ans Muster Datum_Fach_Thema, zum Beispiel: 2027-02_Mathe_Tafelbild');
+      App.simNo('Denk ans Muster Datum_Fach_Thema, zum Beispiel: ' + JAHR + '-02_Mathe_Tafelbild');
     }
   },
 
@@ -4985,7 +4988,7 @@ const App = {
   sfPdf(){
     const T = App._sf, x = MS(mkey());
     T.share = false;
-    if (x.mi !== 3){ render(); return App.simNo('Guter Knopf - aber gerade ist ein anderer Auftrag dran.'); }
+    if (x.mi !== 3){ render(); return App.simNo('Guter Button, aber gerade ist ein anderer Auftrag dran.'); }
     App._pk = { open:true, cwd:[], exp:'Schule/Erdkunde',
       wrong:'Der Vulkan-Artikel gehört zu Erdkunde: erst "Schule", dann "Erdkunde".', after:null };
     render();
@@ -5469,7 +5472,7 @@ const App = {
     const T = App._sc, x = MS(mkey());
     if (!/mathe/i.test(v) || !/20\d\d/.test(v)){
       T.ren = false; render();
-      return App.simNo('Denk an das Muster Datum_Fach_Thema, zum Beispiel: 2027-05_Mathe_Bruchrechnen');
+      return App.simNo('Denk an das Muster Datum_Fach_Thema, zum Beispiel: ' + JAHR + '-05_Mathe_Bruchrechnen');
     }
     T.name = v.endsWith('.pdf') ? v : v + '.pdf';
     T.ren = false;
@@ -5537,7 +5540,7 @@ const App = {
     const T = App._sv, x = MS(mkey());
     if (x.mi >= 6) return App.svVoll();
     T.ctl = false; render();
-    App.simNo('Die grüne Taste macht Safari groß. Zum Anordnen die Punkte gedrückt HALTEN, dann "Links".');
+    App.simNo('Der grüne Button macht Safari groß. Zum Anordnen die Punkte gedrückt HALTEN, dann "Links".');
   },
   svClose(){ App._sv.ctl = false; render(); App.simNo('Rot schließt das Fenster. Safari brauchen wir aber noch.'); },
   svMin(){ App._sv.ctl = false; render(); App.simNo('Gelb legt Safari nur beiseite. Das brauchen wir hier nicht.'); },
@@ -5646,7 +5649,7 @@ const App = {
     if (x.mi === 3){ T.txt = KB_SATZ; T.cur = T.txt.length; return App.simOk(); }
     App.simNo('Gerade gibt es nichts rückgängig zu machen. Lies noch einmal den Auftrag.');
   },
-  kbBarNo(){ App.simNo('Guter Knopf für später! Gerade ist aber etwas anderes dran.'); },
+  kbBarNo(){ App.simNo('Guter Button für später! Gerade ist aber etwas anderes dran.'); },
   kbEmojiAn(){ App._kb.emoji = true; render(); },
   kbEmojiAus(){ App._kb.emoji = false; render(); },
   kbEmoji(e2){
@@ -6275,7 +6278,7 @@ function bindScansim(){
    ============================================================ */
 function bindSplitsim(){
   const wrap = document.getElementById('svwrap');
-  /* Fenstersteuerung: kurz tippen zeigt die drei Tasten, gedrueckt
+  /* Fenstersteuerung: kurz tippen zeigt die drei Buttons, gedrueckt
      halten oeffnet das Menue zum Anordnen - wie in iPadOS 26/27. */
   const ctl = document.getElementById('svctl');
   if (ctl){
