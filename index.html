@@ -23,27 +23,46 @@
   --green:#375623; --midgreen:#548235; --lightgreen:#E2EFDA;
   --orange:#C55A11; --lightorange:#FDECDB;
   --bg:#EEF2F6; --card:#FFFFFF; --text:#1C1C1E; --muted:#6B7480;
-  --ok:#34C759; --okbg:#E8F8ED; --bad:#C0392B; --badbg:#FBEAE7;
+  --ok:#34C759; --oktext:#1E7B34; --okbg:#E8F8ED; --bad:#C0392B; --badbg:#FBEAE7;
   --radius:16px; --shadow:0 1px 2px rgba(16,32,52,.09),0 10px 26px rgba(16,32,52,.10);
   --glass:rgba(255,255,255,.76); --sep:rgba(60,60,67,.19); --fill:rgba(120,120,128,.13);
   --ios:#F2F2F7; --chev:#C3C7CE;
   --bonus:#5B3E9B; --midbonus:#7B5FC4; --lightbonus:#EDE7FA;
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;background:#C9D7E2}
+html{-webkit-text-size-adjust:100%;background:#1C1F24}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Arial,sans-serif;
   background:transparent; color:var(--text);
   -webkit-tap-highlight-color:transparent;
   min-height:100vh;
 }
-/* Hintergrund: Das Naturpanorama liegt als feste Ebene hinter der App,
-   darueber ein heller Schleier, damit alle Texte lesbar bleiben.
-   Eigenes Foto: bg-panorama.jpg im App-Ordner austauschen (quer, ca. 1800 px).
+/* Hintergrund: Das Bild liegt als feste Ebene hinter der App, darueber ein
+   leicht dunkler Schleier. Seit v5.3 ist das Bild DUNKEL, deshalb steht alle
+   Schrift, die direkt auf dem Bild liegt, hell (Block "Dunkles Hintergrundbild"
+   weiter unten). Wer wieder ein helles Bild nimmt, muss diesen Block entfernen
+   und den Schleier wieder hell machen.
+   Eigenes Bild: bg-panorama.jpg im App-Ordner austauschen
+   (JPG, quer 4:3, 2732 x 2048 px, unter 1 MB) und VERSION in sw.js hochzaehlen.
    In IServ (body.plain) bleibt es aus: Das ist eine Webseite, kein iPad-Bildschirm. */
 body::before,body::after{content:'';position:fixed;inset:0;pointer-events:none}
-body::before{z-index:-2;background:#C9D7E2 url('bg-panorama.jpg') center center/cover no-repeat}
-body::after{z-index:-1;background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.44) 42%,rgba(255,255,255,.66))}
+body::before{z-index:-2;background:#1C1F24 url('bg-panorama.jpg') center center/cover no-repeat}
+body::after{z-index:-1;background:linear-gradient(180deg,rgba(10,12,16,.22),rgba(10,12,16,.34) 42%,rgba(10,12,16,.46))}
+
+/* ---- Dunkles Hintergrundbild: helle Schrift auf dem Bild ----
+   Gilt nur fuer Schrift, die direkt auf dem Bild steht (Titel, Gruppen-
+   ueberschriften, Zurueck-Link, Fusszeile, Gesten-Titel). Karten bekommen
+   mehr Deckkraft, damit die grauen Nebentexte darauf lesbar bleiben.
+   Nicht in IServ (body.plain): Dort ist der Hintergrund hell. */
+body:not(.plain){--glass:rgba(255,255,255,.93);--muted:#5A6370}
+body:not(.plain) .lgtitle h1{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+body:not(.plain) .lgtitle .sub{color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+body:not(.plain) .grouplabel{color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+body:not(.plain) .navbar .back{color:#A8D4FF;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+body:not(.plain) #app>.linkbtn,body:not(.plain) .auftapete{color:#A8D4FF;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+body:not(.plain) .footer{color:rgba(255,255,255,.78);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+body:not(.plain) .gtitle{color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+body:not(.plain) .gdesc{color:rgba(255,255,255,.88);text-shadow:0 1px 2px rgba(0,0,0,.6)}
 body.plain::before{background:#EDEFF2}
 body.plain::after{background:none}
 #app{max-width:720px;margin:0 auto;padding:6px 16px calc(30px + env(safe-area-inset-bottom))}
@@ -99,18 +118,18 @@ body.plain::after{background:none}
 .ringwrap svg{transform:rotate(-90deg)}
 .ringwrap .pct{
   position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-  font-size:12px;font-weight:700;color:var(--mid);
+  font-size:12px;font-weight:700;color:#0062CC;
 }
 
 /* ---- Buttons ---- */
 .btn{
   display:block;width:100%;border:none;border-radius:14px;padding:15px 18px;
   font-size:17px;font-weight:600;letter-spacing:-.01em;cursor:pointer;font-family:inherit;
-  background:var(--mid);color:#fff;margin-top:10px;box-shadow:0 1px 2px rgba(16,32,52,.10);
+  background:#0A66D0;color:#fff;margin-top:10px;box-shadow:0 1px 2px rgba(16,32,52,.10);
 }
 .btn:active{transform:scale(.98);filter:brightness(.94)}
 .btn.ghost{background:var(--fill);color:var(--mid);box-shadow:none}
-.btn.ok{background:var(--ok)}
+.btn.ok{background:var(--oktext)}
 .btn:disabled{opacity:.4}
 .linkbtn{
   background:none;border:none;color:var(--mid);font-size:15px;cursor:pointer;
@@ -130,7 +149,7 @@ body.plain::after{background:none}
   border-radius:12px;padding:13px 15px;font-size:15px;line-height:1.45;
   margin:0 0 12px;font-weight:600;
 }
-.codemsg.ok{background:var(--okbg);color:var(--ok)}
+.codemsg.ok{background:var(--okbg);color:var(--oktext)}
 .codemsg.bad{background:var(--badbg);color:var(--bad)}
 .codein input{
   font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -157,7 +176,7 @@ body.plain::after{background:none}
 .pad .bigicon{font-size:64px;transition:transform .1s}
 .pad .hint{font-size:16px;color:var(--blue);font-weight:600;text-align:center;padding:0 20px}
 .pad.success{background:var(--okbg);border-color:var(--ok)}
-.pad.success .hint{color:var(--ok)}
+.pad.success .hint{color:var(--oktext)}
 .pad.sys{background:#fff;justify-content:flex-end;padding-bottom:8px}
 .fakeapp{position:absolute;inset:14px 14px 46px;background:#FBF7EC;border-radius:12px;padding:14px;text-align:left}
 .fakeapp b{font-size:15px;color:var(--text)}
@@ -504,11 +523,11 @@ input[type=range]{accent-color:var(--mid)}
 .stationcard.g4 .emoji,.modcard.g4 .emoji{background:var(--lightbonus)}
 .badgecard.g4{border-color:var(--midbonus);background:linear-gradient(160deg,#FFFFFF 60%,var(--lightbonus))}
 .bonusbanner{
-  background:linear-gradient(135deg,#5B3E9B,#8E6BD8);color:#fff;border-radius:var(--radius);
+  background:linear-gradient(135deg,#4E3388,#7353C0);color:#fff;border-radius:var(--radius);
   padding:16px 18px;margin-bottom:14px;box-shadow:var(--shadow);
 }
 .bonusbanner b{display:block;font-size:18px;margin-bottom:5px}
-.bonusbanner span{font-size:14px;line-height:1.5;opacity:.94}
+.bonusbanner span{font-size:14px;line-height:1.5}
 .lockcard{
   background:var(--glass);border-radius:var(--radius);box-shadow:var(--shadow);
   -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
@@ -1272,14 +1291,14 @@ function viewHub(){
   });
   if (grp) h += '</div>';
   if (allComplete()){
-    h += '<div class="list" style="background:rgba(232,248,237,.82)"><button class="stationcard" onclick="App.goZert()">' +
+    h += '<div class="list" style="background:rgba(232,248,237,.97)"><button class="stationcard" onclick="App.goZert()">' +
          '<div class="emoji" style="background:#fff">🎓</div><div class="info"><b>Dein iPad-Führerschein</b>' +
          '<span>Alle 6 Stationen geschafft! Hol dir deine Urkunde.</span></div><span class="chev">›</span></button></div>';
   }
   const kand = pruefKandidaten();
   if (kand.length){
     const best = (S.meister && S.meister.best) || 0;
-    h += '<div class="list" style="background:rgba(255,244,229,.82)"><button class="stationcard" onclick="App.goMeister()">' +
+    h += '<div class="list" style="background:rgba(255,244,229,.97)"><button class="stationcard" onclick="App.goMeister()">' +
          '<div class="emoji" style="background:#fff">🏆</div><div class="info"><b>Meisterprüfung' +
          (best >= 3 ? ' 🏆' : '') + '</b><span>' +
          (best ? best + (best === 1 ? ' Lauf' : ' Läufe') + ' bestanden · ohne Tipps, mit Fehlerkonto'
@@ -1301,7 +1320,7 @@ function viewHub(){
     });
     h += '</div>';
     if (bonusDone()){
-      h += '<div class="list" style="background:rgba(237,231,250,.85)"><button class="stationcard" onclick="App.goBonusDiplom()">' +
+      h += '<div class="list" style="background:rgba(237,231,250,.97)"><button class="stationcard" onclick="App.goBonusDiplom()">' +
            '<div class="emoji" style="background:#fff">' + BONUS_BADGE.e + '</div><div class="info"><b>Dein Bonus-Diplom</b>' +
            '<span>Alle ' + bonusModsGesamt() + ' Bonus-Module geschafft. Stark!</span></div><span class="chev">›</span></button></div>';
     }
@@ -1335,7 +1354,7 @@ function viewStation(){
   });
   h += '</div>';
   if (stComplete(st)){
-    h += '<div class="list" style="background:rgba(232,248,237,.82)"><button class="modcard" onclick="App.goBadge()">' +
+    h += '<div class="list" style="background:rgba(232,248,237,.97)"><button class="modcard" onclick="App.goBadge()">' +
          '<div class="emoji" style="background:#fff">'+st.badge.e+'</div><div class="info"><b>Station geschafft!</b>' +
          '<span>Hol dir dein Abzeichen "'+st.badge.t+'"</span></div><span class="chev">›</span></button></div>';
   }
@@ -1377,7 +1396,7 @@ function viewGesten(m){
       h += '<div class="pad" id="pad"><div class="bigicon" id="padicon">'+g.icon+'</div>' +
            '<div class="hint" id="padhint">'+g.hint+'</div></div>';
     }
-    h += '<button class="linkbtn" onclick="App.gesteSkip(\''+g.id+'\')">Klappt gerade nicht? Überspringen</button>';
+    h += '<button class="linkbtn auftapete" onclick="App.gesteSkip(\''+g.id+'\')">Klappt gerade nicht? Überspringen</button>';
   } else {
     h += '<div class="card big"><div class="icon">🎉</div><h2>Alle ' + GESTEN.length + ' Gesten gemeistert!</h2>' +
          '<p>Du bedienst dein iPad jetzt wie ein Profi. Zeig die Home-Geste ruhig mal am echten iPad!</p>' +
@@ -1537,7 +1556,7 @@ function simFooter(m, x){
   if (x.mi < m.missions.length) return '';
   const t = x.tipps || 0;
   const lob = t === 0
-    ? '<p style="font-weight:700;color:var(--ok)">🏅 Und das ganz ohne Tipp. Stark!</p>'
+    ? '<p style="font-weight:700;color:var(--oktext)">🏅 Und das ganz ohne Tipp. Stark!</p>'
     : '<p style="color:var(--muted)">Du hast ' + t + (t === 1 ? ' Tipp' : ' Tipps') +
       ' gebraucht. Probier das Modul ruhig noch einmal, ganz ohne.</p>';
   return '<div class="card big" style="margin-top:14px"><div class="icon">🎉</div><h2>Training gemeistert!</h2>' +
@@ -1693,7 +1712,7 @@ function viewSetsim(m){
     scr = nav('Allgemein', "App.ssGo('allg')") +
       '<div style="padding:16px 14px;background:#fff">' +
       (T.update
-        ? '<b style="color:var(--ok)">✓ Dein iPad ist auf dem neuesten Stand.</b>'
+        ? '<b style="color:var(--oktext)">✓ Dein iPad ist auf dem neuesten Stand.</b>'
         : '<b>iPadOS 26.2</b><p style="font-size:13.5px;color:var(--muted);line-height:1.55;margin-top:6px">' +
           '1,8 GB · schließt mehrere Sicherheitslücken</p>' +
           '<button class="btn" onclick="App.ssUpdate()">Laden und installieren</button>') +
@@ -3808,7 +3827,7 @@ function viewBadge(){
        '<div class="bname">'+(S.name ? esc(S.name) : 'Trage unten deinen Namen ein')+'</div>' +
        '<div class="bsub">hat Station '+nr+' "'+st.t+'" gemeistert</div>' +
        (stProfi(st)
-         ? '<div class="bsub" style="margin-top:8px;font-weight:700;color:var(--orange)">⭐ mit Profi-Stern</div>'
+         ? '<div class="bsub" style="margin-top:8px;font-weight:700;color:#A54A0E">⭐ mit Profi-Stern</div>'
          : '<div class="bsub" style="margin-top:8px">Tipp: Im ⭐ Profi-Modul wartet noch dein Profi-Stern!</div>') +
        '</div>';
   h += '<div class="card"><div class="field"><label>Dein Vorname (bleibt nur auf diesem iPad)</label>' +
@@ -3936,7 +3955,7 @@ function meisterFooter(m, x){
   return '<div class="card big" style="margin-top:14px"><div class="icon">🏆</div><h2>Lauf bestanden!</h2>' +
     '<p>„' + esc(m.t) + '“ ohne einen einzigen Tipp geschafft' +
     (x.fehler ? ', mit ' + x.fehler + (x.fehler === 1 ? ' Fehlgriff' : ' Fehlgriffen') : ' und ohne Fehlgriff') + '.</p>' +
-    '<p style="font-weight:700;color:var(--ok)">' + best + ' von 3 Läufen bestanden' +
+    '<p style="font-weight:700;color:var(--oktext)">' + best + ' von 3 Läufen bestanden' +
     (best >= 3 ? ' – du bist Meister! 🏆' : '') + '</p>' +
     '<button class="btn ok" onclick="App.pruefStart()">Nächsten Lauf ziehen</button>' +
     '<button class="btn" onclick="App.goMeister()">Zurück zur Prüfung</button></div>';

@@ -42,7 +42,7 @@ den Offline-Betrieb als auch den dauerhaften Speicher.
 
 ## Nach jeder Änderung an der App
 
-In `sw.js` die Zeile `const VERSION = 'v5.1';` hochzählen, zum Beispiel auf `'v5.2'`.
+In `sw.js` die Zeile `const VERSION = 'v5.3';` hochzählen, zum Beispiel auf `'v5.4'`.
 
 Ohne das behalten die iPads durch den Offline-Speicher dauerhaft die alte Fassung.
 Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.
@@ -61,8 +61,11 @@ Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.
 
 `bg-panorama.jpg` ist die Tapete hinter der App und gleichzeitig das Hintergrundbild
 im Home-Bildschirm- und Kontrollzentrum-Simulator. Eigenes Foto: Datei gleichen
-Namens in den App-Ordner legen (quer, ca. 1800 px breit, ruhiges Motiv). Die
-IServ-Ansicht bleibt bewusst ohne Bild, weil sie die Weboberfläche nachbaut.
+Namens in den App-Ordner legen (JPG, quer, ideal 2732 x 2048 px, unter 1 MB).
+Das Motiv muss dunkel sein: Seit V5.3 stehen Überschriften, Rubriken und Links
+in heller Schrift direkt auf dem Bild, ein heller Hintergrund macht sie unlesbar.
+Nach dem Tausch die VERSION in `sw.js` hochzählen. Die IServ-Ansicht bleibt
+bewusst ohne Bild, weil sie die Weboberfläche nachbaut.
 
 Fortschritt zurücksetzen (versteckt): 5-mal schnell auf den Titel
 „iPad-Führerschein“ im Startbildschirm tippen.
