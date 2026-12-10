@@ -271,6 +271,9 @@ input[type=range]{accent-color:var(--mid)}
 /* ---- Widgets (Profi-Modul) ---- */
 .hsplus,.hsdone{position:absolute;top:8px;z-index:4;border:none;border-radius:14px;padding:7px 14px;font-weight:700;font-family:inherit;font-size:15px;cursor:pointer;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.25)}
 .hsplus{left:8px}
+.wgmenu{position:absolute;top:50px;left:8px;z-index:5;background:#fff;border-radius:13px;box-shadow:0 6px 20px rgba(0,0,0,.28);overflow:hidden;min-width:210px}
+.wgmenu button{display:block;width:100%;border:none;background:#fff;padding:12px 16px;font-family:inherit;font-size:15px;text-align:left;cursor:pointer;border-bottom:.5px solid var(--sep)}
+.wgmenu button:last-child{border-bottom:none}
 .hsdone{right:8px;color:var(--mid)}
 .widgettile{grid-column:span 2;grid-row:span 2;background:rgba(255,255,255,.94);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:118px;box-shadow:0 2px 5px rgba(0,0,0,.25)}
 .wiggleall{animation:wiggle .3s infinite}
@@ -475,6 +478,23 @@ input[type=range]{accent-color:var(--mid)}
 .svdots{border:none;background:#DCE3EA;border-radius:10px;padding:3px 18px;font-size:16px;cursor:pointer;color:var(--muted);font-family:inherit}
 .svdiv{width:16px;background:#C9D3DE;cursor:col-resize;display:flex;align-items:center;justify-content:center;touch-action:none;flex:0 0 16px}
 .svdiv::after{content:'';width:5px;height:44px;border-radius:3px;background:#8FA1B3}
+.svtl{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#EDF1F5;border-bottom:1px solid #DDE3EA;min-height:38px}
+.svctl{display:flex;gap:5px;padding:8px 9px;border-radius:12px;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.svctl:not(.deko):active{background:#DCE3EA}
+.svctl.deko{cursor:default}
+.svctl i{width:11px;height:11px;border-radius:50%;display:block}
+.svctl i.r,.svb.r{background:#FF5F57}.svctl i.y,.svb.y{background:#F2B01E}.svctl i.g,.svb.g{background:#28C840}
+.svb{border:none;width:30px;height:30px;border-radius:50%;font-size:14px;font-weight:700;color:#fff;cursor:pointer;font-family:inherit}
+.svtitle{font-size:12px;color:var(--muted);margin:0 auto;padding-right:40px}
+.svmenu{position:absolute;top:44px;left:10px;z-index:7;background:#fff;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:12px;width:250px}
+.svmenu b{display:block;font-size:13px;margin-bottom:8px;color:var(--muted)}
+.svmenu .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.svmenu .row button{border:1px solid #DDE3EA;background:#F5F8FB;border-radius:10px;padding:11px 6px;font-family:inherit;font-size:14px;cursor:pointer}
+.svopts{display:flex;flex-direction:column;gap:10px}
+.svopt{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;border:2px solid transparent;background:#fff;border-radius:12px;padding:12px 40px 12px 14px;font-family:inherit;cursor:pointer}
+.svopt b{font-size:16px}.svopt span{font-size:13px;color:var(--muted)}
+.svopt.on{border-color:var(--mid)}
+.svopt i{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mid);font-weight:700}
 
 /* ============================================================
    Bonus-Werkstatt (Stationsgruppe 4)
@@ -859,29 +879,30 @@ const STATIONS = [
       intro:'Übungs-Scanner: Verwandle ein Arbeitsblatt in ein sauberes PDF. Genau so geht es nachher in der echten Notizen-App.',
       missions:[
         { t:'Erstelle eine neue Notiz: Tippe auf "Neue Notiz".', hint:'' },
-        { t:'Starte den Scanner: Kamera-Symbol, dann "Dokumente scannen".', hint:'' },
+        { t:'Starte den Scanner: Tippe auf die Büroklammer 📎 (Anhängen), dann "Dokumente scannen".', hint:'Hinter der Büroklammer stecken Fotos, Dateien und der Scanner.' },
         { t:'Richte den Scan aus: Ziehe die 4 blauen Punkte genau auf die Ecken des Blattes. Dann "Scan behalten".', hint:'Je genauer die Ecken, desto besser das PDF.' },
         { t:'Sichere den Scan: Teilen, "In Dateien sichern", dann Schule > Mathe.', hint:'' },
-        { t:'Arbeitsblätter haben zwei Seiten. Scanne die Rückseite dazu, damit ein PDF mit zwei Seiten entsteht.', hint:'Wieder 📷, dann "Dokumente scannen" - der Scan wird angehängt.' },
+        { t:'Arbeitsblätter haben zwei Seiten. Scanne die Rückseite dazu, damit ein PDF mit zwei Seiten entsteht.', hint:'Wieder 📎, dann "Dokumente scannen" - der Scan wird angehängt.' },
         { t:'Zum Schluss der Name: Benenne das PDF um in 2027-05_Mathe_Bruchrechnen.', hint:'Datum_Fach_Thema - wie in Station 2.' }
       ] },
-    { id:'split', type:'splitsim', e:'🪟', t:'Split-View-Training', sub:'Zwei Apps gleichzeitig',
-      intro:'Mit Split View kannst du nachschlagen UND mitschreiben - zwei Apps nebeneinander. Der Trick sind die drei Punkte oben.',
+    { id:'split', type:'splitsim', e:'🪟', t:'Split-View-Training', sub:'Zwei Apps nebeneinander',
+      intro:'Mit zwei Apps nebeneinander kannst du nachschlagen UND mitschreiben. Seit iPadOS 26 geht das über "Apps als Fenster" und die drei farbigen Punkte oben links in jedem Fenster.',
       missions:[
-        { t:'Öffne Safari.', hint:'' },
-        { t:'Tippe oben auf die drei Punkte (···) und wähle "Split View".', hint:'Die drei Punkte sind der Schlüssel zu Split View.' },
-        { t:'Wähle GoodNotes als zweite App.', hint:'' },
-        { t:'Mach beide Apps gleich groß: Ziehe die graue Trennlinie in die Mitte.', hint:'Die Linie zwischen den Apps anfassen und ziehen.' },
-        { t:'Der Königstrick: Zieh den markierten Satz aus Safari hinüber nach GoodNotes.', hint:'Den gelben Textschnipsel gedrückt halten und nach rechts in die andere App ziehen.' },
-        { t:'Fertig mit dem Nachschlagen: Beende Split View über die drei Punkte (···) und "Vollbild".', hint:'' }
+        { t:'Zwei Apps nebeneinander gehen nur mit "Apps als Fenster". Öffne "Multitasking & Gesten" und wähle "Apps als Fenster".', hint:'Mit "Vollbild-Apps" zeigt das iPad immer nur eine App.', ziel:["svMode('fenster')", "svSet('mt')"] },
+        { t:'Öffne Safari.', hint:'', ziel:["svOpen('safari')"] },
+        { t:'Halte oben links die drei farbigen Punkte von Safari gedrückt und wähle "Links". Safari rückt nach links.', hint:'Nur antippen zeigt drei Tasten. Gedrückt HALTEN öffnet das Menü zum Anordnen.', ziel:["svTile('links')", '#svctl'] },
+        { t:'Rechts erscheint jetzt der Home-Bildschirm. Tippe auf "Notizen" als zweite App.', hint:'Die zweite App füllt die freie Hälfte.', ziel:["svSecond('notizen')"] },
+        { t:'Gib Safari mehr Platz: Ziehe den Balken in der Mitte nach rechts, bis Safari ungefähr zwei Drittel einnimmt.', hint:'Den grauen Balken zwischen den Apps anfassen und ziehen.', ziel:['#svdiv'] },
+        { t:'Der Königstrick: Zieh den markierten Satz aus Safari hinüber in deine Notiz.', hint:'Den gelben Textschnipsel gedrückt halten und nach rechts in die Notiz ziehen.', ziel:['#svchip'] },
+        { t:'Fertig mit dem Nachschlagen: Tippe bei Safari auf die drei Punkte und dann auf die grüne Taste. Safari füllt wieder den ganzen Bildschirm.', hint:'Grün heißt: groß machen.', ziel:['svZoom()', '#svctl'] }
       ] },
     { id:'widgets', profi:true, type:'homesim', variant:'widget', e:'⭐', t:'Profi: Widget-Werkstatt', sub:'Dein Home-Bildschirm, dein Cockpit',
       intro:'Profi-Mission: Widgets zeigen dir Infos direkt auf dem Home-Bildschirm, ohne dass du eine App öffnen musst.',
       missions:[
         { t:'Halte eine freie Stelle auf dem Home-Bildschirm gedrückt, bis die Apps wackeln.', hint:'Eine Stelle OHNE App-Symbol, zum Beispiel unten.' },
-        { t:'Tippe oben links auf ＋ und wähle das Kalender-Widget. Dann "Widget hinzufügen".', hint:'' },
+        { t:'Tippe oben links auf "Bearbeiten", dann "Widget hinzufügen". Wähle das Kalender-Widget und tippe auf "Widget hinzufügen".', hint:'"Bearbeiten" erscheint oben links, sobald die Apps wackeln.', ziel:['wgMenu()'] },
         { t:'Tippe oben rechts auf "Fertig".', hint:'' },
-        { t:'Ein Widget geht noch: Halte wieder gedrückt, tippe auf ＋ und füge das Uhr-Widget hinzu.', hint:'Diesmal die Uhr, nicht den Kalender.' },
+        { t:'Ein Widget geht noch: Halte wieder gedrückt, dann "Bearbeiten" und "Widget hinzufügen". Füge das Uhr-Widget hinzu.', hint:'Diesmal die Uhr, nicht den Kalender.' },
         { t:'Doch zu voll? Halte das Uhr-Widget gedrückt und wähle "Widget entfernen".', hint:'Entfernen löscht nur das Widget, nie die App.' }
       ] }
   ]}
@@ -1088,7 +1109,7 @@ function station(id){
 function mod(st, mid){ return station(st).mods.find(m => m.id === mid); }
 
 /* ============================================================
-   Gesten-Training: alle 8 Gesten werden von der App erkannt,
+   Gesten-Training: alle 11 Gesten werden von der App erkannt,
    auch Home-Geste und App-Switcher (auf dem Übungsfeld).
    ============================================================ */
 const GESTEN = [
@@ -1866,8 +1887,13 @@ function viewWidgetsim(m, x){
   const gridApps = HS_APPS.filter(a => a.p === 0 && !T.dock.includes(a.id)).slice(0, 6);
   let inner = '<div class="homescreen" id="hsscreen" style="min-height:380px">';
   if (T.edit){
-    inner += '<button class="hsplus" onclick="App.wgGal()">＋</button>' +
+    inner += '<button class="hsplus" onclick="App.wgMenu()">Bearbeiten</button>' +
              '<button class="hsdone" onclick="App.wgDone()">Fertig</button>';
+    if (T.emenu){
+      inner += '<div class="wgmenu">' +
+        '<button onclick="App.wgGal()">＋ Widget hinzufügen</button>' +
+        '<button onclick="App.wgAnpassen()">🎨 Anpassen</button></div>';
+    }
   }
   inner += '<div class="apps" style="padding-top:36px;min-height:250px">';
   (T.widgets || []).forEach(id => {
@@ -1929,7 +1955,7 @@ function bindWidgetsim(){
   scr.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   let t = null, sx = 0, sy = 0;
   scr.addEventListener('pointerdown', e => {
-    if (e.target.closest('.appicon') || e.target.closest('.wgal') || e.target.closest('.hsplus') || e.target.closest('.hsdone') || e.target.closest('.widgettile')) return;
+    if (e.target.closest('.appicon') || e.target.closest('.wgal') || e.target.closest('.hsplus') || e.target.closest('.hsdone') || e.target.closest('.wgmenu') || e.target.closest('.widgettile')) return;
     const T = App._hs;
     if (T.edit || T.gal) return;
     sx = e.clientX; sy = e.clientY;
@@ -2944,17 +2970,17 @@ function viewScansim(m){
   } else if (T.scr === 'note'){
     inner = '<div class="fbar" style="background:#FBF7EC">' +
       '<button class="fbtn" onclick="App.scBackList()">‹ Notizen</button><span style="flex:1"></span>' +
-      '<button class="fbtn" onclick="App.scCamDlg()">📷</button>' +
+      '<button class="fbtn" onclick="App.scCamDlg()" aria-label="Anhängen">📎</button>' +
       '<button class="fbtn" onclick="void(0)">Aa</button><button class="fbtn" onclick="void(0)">✏️</button></div>' +
       '<div style="min-height:260px;background:#fff;padding:16px;color:var(--muted);font-size:14px;line-height:1.6">' +
       (x.mi >= 4
-        ? 'Arbeitsblatt Brüche<br><br>📄 <b>Seite 1 ist schon gescannt.</b><br>Tippe wieder auf 📷, um die Rückseite anzuhängen.'
-        : 'Neue Notiz<br><br>Tippe oben auf die Kamera 📷 ...') + '</div>';
+        ? 'Arbeitsblatt Brüche<br><br>📄 <b>Seite 1 ist schon gescannt.</b><br>Tippe wieder auf die Büroklammer 📎, um die Rückseite anzuhängen.'
+        : 'Neue Notiz<br><br>Tippe oben auf die Büroklammer 📎 ...') + '</div>';
     if (T.dlg){
-      inner += '<div class="simdlg"><div class="box"><b>📷 Kamera</b>' +
+      inner += '<div class="simdlg"><div class="box"><b>📎 Anhängen</b>' +
+        '<button class="btn ghost" onclick="App.scFotoNo()">🖼️ Foto oder Video auswählen</button>' +
         '<button class="btn ghost" onclick="App.scFotoNo()">📷 Foto oder Video aufnehmen</button>' +
         '<button class="btn" onclick="App.scScan()">📄 Dokumente scannen</button>' +
-        '<button class="btn ghost" onclick="App.scFotoNo()">🖼️ Foto auswählen</button>' +
         '<button class="linkbtn" onclick="App.scDlgClose()">Abbrechen</button></div></div>';
     }
   } else if (T.scr === 'scan'){
@@ -3003,23 +3029,52 @@ function viewScansim(m){
    ============================================================ */
 function viewSplitsim(m){
   const x = MS(mkey()); if (typeof x.mi !== 'number') x.mi = 0;
+  /* Jeder Auftrag startet mit einem passenden Bildschirm. So bleibt das
+     Modul auch nach "Zurück" oder einem Neustart des Moduls stimmig. */
   if (!App._sv || App._sv.mi !== x.mi){
-    if (x.mi === 0) App._sv = { mi:x.mi, scr:'home', menu:false, chooser:false, second:null, ratio:65, chip:false, notiz:false };
-    else if (x.mi === 1) App._sv = { mi:x.mi, scr:'app', menu:false, chooser:false, second:null, ratio:65, chip:false, notiz:false };
-    else if (x.mi === 2) App._sv = { mi:x.mi, scr:'app', menu:false, chooser:true, second:null, ratio:65, chip:false, notiz:false };
-    else App._sv = { mi:x.mi, scr:'app', menu:false, chooser:false, second:'goodnotes',
-                     ratio: x.mi >= 4 ? 50 : 65, chip: x.mi === 4, notiz: x.mi >= 5 };
+    const B = { mi:x.mi, scr:'app', setScr:'root', ctl:false, menu:false, pick:false, second:null, ratio:50, chip:false, notiz:false };
+    if (x.mi === 0) Object.assign(B, { scr:'set' });
+    if (x.mi === 1) Object.assign(B, { scr:'home' });
+    if (x.mi === 3) Object.assign(B, { pick:true });
+    if (x.mi === 4) Object.assign(B, { second:'notizen' });
+    if (x.mi === 5) Object.assign(B, { second:'notizen', ratio:66, chip:true });
+    if (x.mi >= 6) Object.assign(B, { second:'notizen', ratio:66, notiz:true });
+    App._sv = B;
   }
   const T = App._sv;
   let inner = '';
-  if (T.scr === 'home'){
+  if (T.scr === 'set'){
+    if (T.setScr === 'root'){
+      const zeile = (ic, bg, txt, act) => '<button class="setrow" onclick="' + act + '"><span class="si" style="background:' + bg + '">' + ic + '</span>' + txt + '<span class="chev">›</span></button>';
+      inner = '<div class="setsim"><div class="setgroup">' +
+        zeile('☀️', '#3B82F6', 'Anzeige & Helligkeit', "App.svSetNo()") +
+        zeile('▣', '#6366F1', 'Multitasking & Gesten', "App.svSet('mt')") +
+        zeile('⚙️', '#6B7280', 'Allgemein', "App.svSetNo()") +
+        zeile('♿', '#2563EB', 'Bedienungshilfen', "App.svSetNo()") + '</div></div>';
+    } else {
+      const opt = (id, titel, text) => '<button class="svopt' + (T.mode === id ? ' on' : '') + '" onclick="App.svMode(\'' + id + '\')">' +
+        '<b>' + titel + '</b><span>' + text + '</span>' + (T.mode === id ? '<i>✓</i>' : '') + '</button>';
+      if (!T.mode) T.mode = 'voll';
+      inner = '<div class="setsim"><div class="setnav"><button onclick="App.svSetBack()"><span>‹</span> Einstellungen</button></div>' +
+        '<div style="font-weight:700;font-size:20px;margin:0 4px 12px">Multitasking & Gesten</div>' +
+        '<div class="svopts">' +
+        opt('voll', 'Vollbild-Apps', 'Jede App füllt den ganzen Bildschirm.') +
+        opt('fenster', 'Apps als Fenster', 'Fenster verschieben, Größe ändern, nebeneinander anordnen.') +
+        opt('stage', 'Stage Manager', 'Fenster in Gruppen auf einer Bühne.') + '</div></div>';
+    }
+  } else if (T.scr === 'home'){
     inner = '<div class="homescreen" style="min-height:330px"><div class="apps" style="padding-top:30px">' +
-      [['safari','Safari','🧭'],['goodnotes','GoodNotes','📓'],['dateienapp','Dateien','🗂️'],['rechner','Rechner','🧮']].map(a =>
+      [['safari','Safari','🧭'],['notizen','Notizen','📒'],['dateienapp','Dateien','🗂️'],['rechner','Rechner','🧮']].map(a =>
         '<button class="appicon" onclick="App.svOpen(\'' + a[0] + '\')"><span class="ai">' + a[2] + '</span><span class="an">' + a[1] + '</span></button>').join('') +
       '</div></div>';
   } else {
-    const safari = '<div class="svapp" style="' + (T.second ? 'width:' + T.ratio + '%' : 'flex:1') + '">' +
-      '<div class="svbar"><button class="svdots" onclick="App.svMenu()">···</button></div>' +
+    const breite = (T.second || T.pick) ? 'width:' + (T.second ? T.ratio : 50) + '%' : 'flex:1';
+    const leiste = '<div class="svtl"><div class="svctl" id="svctl" aria-label="Fenstersteuerung"><i class="r"></i><i class="y"></i><i class="g"></i></div>' +
+      (T.ctl ? '<button class="svb r" onclick="App.svClose()" aria-label="Schließen">✕</button>' +
+               '<button class="svb y" onclick="App.svMin()" aria-label="Minimieren">–</button>' +
+               '<button class="svb g" onclick="App.svZoom()" aria-label="Zoom">⤢</button>' : '') +
+      '<span class="svtitle">Safari</span></div>';
+    const safari = '<div class="svapp" style="' + breite + '">' + leiste +
       '<div style="flex:1;background:#fff;padding:14px;font-size:13px;color:var(--muted);line-height:1.6">🧭 <b>Safari</b><br><br>Vulkane sind Öffnungen in der Erdkruste, aus denen Magma austreten kann ...' +
       (T.chip
         ? '<div id="svchip" style="margin-top:12px;background:#FFF3C4;border:2px solid #E8C64A;border-radius:8px;' +
@@ -3028,29 +3083,32 @@ function viewSplitsim(m){
         : '') +
       '</div></div>';
     let rest = '';
-    if (T.chooser){
+    if (T.pick){
       rest = '<div style="flex:1;background:linear-gradient(160deg,#79A7D9,#4A6FA5);padding:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px">' +
-        '<b style="color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.4)">Zweite App wählen:</b>' +
-        [['goodnotes','GoodNotes','📓'],['dateienapp','Dateien','🗂️'],['rechner','Rechner','🧮']].map(a =>
-          '<button class="appicon" onclick="App.svSecond(\'' + a[0] + '\')"><span class="ai">' + a[2] + '</span><span class="an">' + a[1] + '</span></button>').join('') + '</div>';
+        '<b style="color:#fff;font-size:13px;text-shadow:0 1px 2px rgba(0,0,0,.4)">Home-Bildschirm: zweite App wählen</b>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">' +
+        [['notizen','Notizen','📒'],['dateienapp','Dateien','🗂️'],['rechner','Rechner','🧮'],['fotos','Fotos','🌄']].map(a =>
+          '<button class="appicon" onclick="App.svSecond(\'' + a[0] + '\')"><span class="ai">' + a[2] + '</span><span class="an">' + a[1] + '</span></button>').join('') + '</div></div>';
     } else if (T.second){
       rest = '<div class="svdiv" id="svdiv"></div>' +
-        '<div class="svapp" id="svzweite" style="flex:1"><div class="svbar"><button class="svdots" onclick="App.svMenu()">···</button></div>' +
-        '<div style="flex:1;background:#FDFBF3;padding:14px;font-size:13px;color:var(--muted);line-height:1.7">📓 <b>GoodNotes</b><br><br>Meine Notizen zu Vulkanen:<br>– Magma<br>– Lava<br>– Krater' +
+        '<div class="svapp" id="svzweite" style="flex:1"><div class="svtl"><div class="svctl deko"><i class="r"></i><i class="y"></i><i class="g"></i></div><span class="svtitle">Notizen</span></div>' +
+        '<div style="flex:1;background:#FDFBF3;padding:14px;font-size:13px;color:var(--muted);line-height:1.7">📒 <b>Vulkane</b><br><br>Meine Notizen:<br>– Magma<br>– Lava<br>– Krater' +
         (T.notiz
           ? '<div style="margin-top:12px;background:#FFF3C4;border-radius:8px;padding:8px 10px;font-size:12.5px;color:#5A4A10;line-height:1.5">' +
             '„Magma ist flüssiges Gestein unter der Erde."</div>'
           : '') +
         '</div></div>';
     }
-    inner = '<div class="svwrap" id="svwrap">' + safari + rest + '</div>';
+    inner = '<div class="svwrap" id="svwrap">' + safari + rest;
     if (T.menu){
-      inner += '<div class="simdlg"><div class="box"><b>Fenster-Optionen</b>' +
-        '<button class="btn ghost" onclick="App.svFull()">◻ Vollbild</button>' +
-        '<button class="btn" onclick="App.svSplit()">◫ Split View</button>' +
-        '<button class="btn ghost" onclick="App.svSlide()">▯ Slide Over</button>' +
-        '<button class="linkbtn" onclick="App.svMenuClose()">Abbrechen</button></div></div>';
+      inner += '<div class="svmenu"><b>Anordnen</b><div class="row">' +
+        '<button onclick="App.svTile(\'links\')">◧ Links</button>' +
+        '<button onclick="App.svTile(\'rechts\')">◨ Rechts</button>' +
+        '<button onclick="App.svTile(\'fuellen\')">⬛ Füllen</button>' +
+        '<button onclick="App.svSlide()">▭ Slide Over</button></div>' +
+        '<button class="linkbtn" style="margin-top:6px" onclick="App.svMenuClose()">Abbrechen</button></div>';
     }
+    inner += '</div>';
   }
   return simHead(m) + '<div class="sim">' + missionBar(m, x) + inner + '</div>' + simFooter(m, x);
 }
@@ -4432,7 +4490,7 @@ const App = {
       setTimeout(() => { App._hsCardMoved = false; }, 90);
       if (dy < -70){
         T.cards = T.cards.filter(c => c !== id);
-        if (id === 'safari' && x.mi === 3){ T.switcher = false; App.simOk(); return; }
+        if (id === 'safari' && x.mi === 3){ App.simOk(); return; }   // Switcher bleibt offen: Auftrag 5 braucht ihn
         render();
       } else if (card) card.style.transform = '';
     };
@@ -4451,7 +4509,12 @@ const App = {
   },
 
   /* ---- Widgets (Profi) ---- */
-  wgGal(){ App._hs.gal = true; App._hs.chosen = null; render(); },
+  wgMenu(){ App._hs.emenu = !App._hs.emenu; render(); },
+  wgAnpassen(){
+    App._hs.emenu = false; render();
+    App.simNo('"Anpassen" ändert Farben und Symbole. Für ein Widget nimm "Widget hinzufügen".');
+  },
+  wgGal(){ App._hs.emenu = false; App._hs.gal = true; App._hs.chosen = null; render(); },
   wgClose(){ App._hs.gal = false; App._hs.chosen = null; render(); },
   wgPick(id){
     const x = MS(mkey());
@@ -4468,7 +4531,7 @@ const App = {
   },
   wgDone(){
     const T = App._hs, x = MS(mkey());
-    T.edit = false;
+    T.edit = false; T.emenu = false;
     if (x.mi === 2 && T.widgets.length) return App.simOk();
     render();
   },
@@ -5406,34 +5469,64 @@ const App = {
     render();
   },
 
-  /* ---- Split View ---- */
+  /* ---- Split View (iPadOS 26/27: Apps als Fenster) ---- */
+  svSet(s){ App._sv.setScr = s; render(); },
+  svSetBack(){ App._sv.setScr = 'root'; render(); },
+  svSetNo(){ App.simNo('Die richtige Zeile heißt "Multitasking & Gesten".'); },
+  svMode(id){
+    const T = App._sv, x = MS(mkey());
+    if (id === 'fenster'){
+      T.mode = 'fenster';
+      if (x.mi === 0) return App.simOk();
+      return render();
+    }
+    if (id === 'voll') return App.simNo('Mit "Vollbild-Apps" passt immer nur eine App auf den Bildschirm. Wähle "Apps als Fenster".');
+    App.simNo('Stage Manager ginge auch, ist aber komplizierter. Für unser Training: "Apps als Fenster".');
+  },
   svOpen(id){
     if (id !== 'safari') return App.simNo('Der Auftrag: Öffne zuerst Safari.');
     App._sv.scr = 'app';
-    if (MS(mkey()).mi === 0) return App.simOk();
-    render();
-  },
-  svMenu(){ App._sv.menu = true; render(); },
-  svMenuClose(){ App._sv.menu = false; render(); },
-  svFull(){
-    const T = App._sv, x = MS(mkey());
-    T.menu = false;
-    if (x.mi === 5){ T.second = null; return App.simOk(); }
-    render();
-    App.simNo('Vollbild hast du schon. Für zwei Apps nebeneinander: Split View.');
-  },
-  svSlide(){ App._sv.menu = false; render(); App.simNo('Fast! Slide Over legt die App nur darüber. Nimm Split View.'); },
-  svSplit(){
-    const T = App._sv;
-    T.menu = false; T.chooser = true;
     if (MS(mkey()).mi === 1) return App.simOk();
     render();
   },
-  svSecond(id){
-    if (id !== 'goodnotes') return App.simNo('Für unser Training: Wähle GoodNotes.');
+  svCtlTap(){ const T = App._sv; T.menu = false; T.ctl = !T.ctl; render(); },
+  svCtlHold(){ const T = App._sv; T.ctl = false; T.menu = true; render(); },
+  svMenuClose(){ App._sv.menu = false; render(); },
+  svTile(seite){
+    const T = App._sv, x = MS(mkey());
+    T.menu = false;
+    if (seite === 'links'){
+      if (x.mi === 2){ T.pick = true; return App.simOk(); }
+      render();
+      return App.simNo('Safari steht schon links.');
+    }
+    if (seite === 'fuellen'){
+      if (x.mi >= 6) return App.svVoll();
+      render();
+      return App.simNo('"Füllen" macht Safari wieder groß. Gesucht ist "Links".');
+    }
+    render();
+    App.simNo('Fast! Safari soll nach LINKS. Rechts kommt gleich die Notiz hin.');
+  },
+  svVoll(){
     const T = App._sv;
-    T.chooser = false; T.second = 'goodnotes';
-    if (MS(mkey()).mi === 2) return App.simOk();
+    T.ctl = false; T.menu = false; T.second = null; T.pick = false; T.chip = false;
+    App.simOk();
+  },
+  svSlide(){ App._sv.menu = false; render(); App.simNo('Slide Over legt die App nur schwebend darüber. Gesucht ist das Nebeneinander: "Links".'); },
+  svZoom(){
+    const T = App._sv, x = MS(mkey());
+    if (x.mi >= 6) return App.svVoll();
+    T.ctl = false; render();
+    App.simNo('Die grüne Taste macht Safari groß. Zum Anordnen die Punkte gedrückt HALTEN, dann "Links".');
+  },
+  svClose(){ App._sv.ctl = false; render(); App.simNo('Rot schließt das Fenster. Safari brauchen wir aber noch.'); },
+  svMin(){ App._sv.ctl = false; render(); App.simNo('Gelb legt Safari nur beiseite. Das brauchen wir hier nicht.'); },
+  svSecond(id){
+    if (id !== 'notizen') return App.simNo('Für unser Training: Nimm die Notizen. Dort schreibst du mit.');
+    const T = App._sv;
+    T.pick = false; T.second = 'notizen'; T.ratio = 50;
+    if (MS(mkey()).mi === 3) return App.simOk();
     render();
   },
 
@@ -5999,7 +6092,11 @@ function bindGestenPad(){
     if (g.id === 'swipeup' && dy < -60          && Math.abs(dy) > Math.abs(dx)) return App.gesteOk('swipeup');
   }
 
+  /* iPadOS schickt nach jedem Fingertipp zusaetzlich Maus-Ereignisse.
+     Ohne diese Sperre zaehlte ein einzelner Tipp als Doppeltipp. */
+  let touchT = 0;
   pad.addEventListener('touchstart', e => {
+    touchT = Date.now();
     if (e.touches.length === 2){
       pinchStart = Math.hypot(
         e.touches[0].clientX - e.touches[1].clientX,
@@ -6024,14 +6121,16 @@ function bindGestenPad(){
   }, { passive: false });
 
   pad.addEventListener('touchend', e => {
+    touchT = Date.now();
     if (e.changedTouches.length === 1 && e.touches.length === 0)
       onUp(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
   });
 
   // Maus-Fallback für Tests am PC
-  pad.addEventListener('mousedown', e => { mouseDown = true; onDown(e.clientX, e.clientY); });
+  const echteMaus = () => Date.now() - touchT > 800;
+  pad.addEventListener('mousedown', e => { if (!echteMaus()) return; mouseDown = true; onDown(e.clientX, e.clientY); });
   pad.addEventListener('mousemove', e => { if (mouseDown) onMove(e.clientX, e.clientY); });
-  pad.addEventListener('mouseup',   e => { mouseDown = false; onUp(e.clientX, e.clientY); });
+  pad.addEventListener('mouseup',   e => { if (!mouseDown) return; mouseDown = false; onUp(e.clientX, e.clientY); });
   if (g.id === 'pinch' || g.id === 'pinchin'){
     // Am PC: Strg + Mausrad simuliert die Zoom-Geste
     pad.addEventListener('wheel', e => {
@@ -6157,7 +6256,32 @@ function bindScansim(){
    ============================================================ */
 function bindSplitsim(){
   const wrap = document.getElementById('svwrap');
-  /* Textschnipsel von Safari nach GoodNotes ziehen: Der Wurf zaehlt,
+  /* Fenstersteuerung: kurz tippen zeigt die drei Tasten, gedrueckt
+     halten oeffnet das Menue zum Anordnen - wie in iPadOS 26/27. */
+  const ctl = document.getElementById('svctl');
+  if (ctl){
+    /* unten = der Finger hat auf DIESEM Element begonnen. Nach dem
+       Halten wird neu gezeichnet; das Loslassen landet dann auf dem
+       neuen Element und darf nicht noch einmal als Tippen zaehlen. */
+    let holdT = null, gehalten = false, unten = false;
+    ctl.addEventListener('touchmove', e => e.preventDefault(), { passive:false });
+    ctl.addEventListener('contextmenu', e => e.preventDefault());
+    ctl.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      gehalten = false; unten = true;
+      clearTimeout(holdT);
+      holdT = setTimeout(() => { gehalten = true; unten = false; App.svCtlHold(); }, 450);
+    });
+    const ab = () => { clearTimeout(holdT); unten = false; };
+    ctl.addEventListener('pointerleave', ab);
+    ctl.addEventListener('pointercancel', ab);
+    ctl.addEventListener('pointerup', () => {
+      clearTimeout(holdT);
+      if (unten && !gehalten) App.svCtlTap();
+      unten = false;
+    });
+  }
+  /* Textschnipsel von Safari in die Notiz ziehen: Der Wurf zaehlt,
      wenn der Finger in der rechten App losgelassen wird. */
   const chip = document.getElementById('svchip');
   if (chip && wrap){
@@ -6179,14 +6303,14 @@ function bindSplitsim(){
         chip.style.transform = ''; chip.style.opacity = '';
         const zweite = document.getElementById('svzweite');
         const x = MS(mkey());
-        if (x.mi !== 4) return;
+        if (x.mi !== 5) return;
         if (!gezogen) return App.simNo('Den Schnipsel gedrückt halten und nach rechts ziehen.');
         if (zweite){
           const r = zweite.getBoundingClientRect();
           if (ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom)
             return App.simOk();
         }
-        App.simNo('Fast! Lass den Schnipsel erst los, wenn er über GoodNotes liegt.');
+        App.simNo('Fast! Lass den Schnipsel erst los, wenn er über deiner Notiz liegt.');
       };
       chip.addEventListener('pointermove', mv);
       chip.addEventListener('pointerup', up);
@@ -6212,9 +6336,10 @@ function bindSplitsim(){
       div.removeEventListener('pointermove', mv);
       div.removeEventListener('pointerup', up);
       const x = MS(mkey());
-      if (moved && x.mi === 3){
-        if (Math.abs(T.ratio - 50) <= 7) App.simOk();
-        else App.simNo('Fast! Zieh die Linie genauer in die Mitte.');
+      if (moved && x.mi === 4){
+        if (T.ratio >= 60 && T.ratio <= 74) App.simOk();
+        else if (T.ratio < 60) App.simNo('Safari braucht noch mehr Platz: Balken weiter nach rechts.');
+        else App.simNo('Zu weit! Die Notiz soll noch ein Drittel behalten.');
       }
     };
     div.addEventListener('pointermove', mv);

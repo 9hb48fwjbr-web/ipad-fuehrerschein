@@ -4,7 +4,9 @@
 
 21 Module in 6 Stationen, alle als Simulatoren: Gesten, Einstellungen, Kontrollzentrum,
 Home-Bildschirm, Dateien, Kamera, Safari, IServ, Passwörter, Keynote, Pages, Scanner,
-Split View, Widgets. Die App prüft jede Handlung selbst, es wird nichts abgehakt.
+Split View (Stand iPadOS 26/27: "Apps als Fenster"), Widgets. Die App prüft jede Handlung selbst,
+es wird nichts abgehakt. Wer alle 6 Stationen geschafft hat, bekommt die Urkunde; danach
+öffnet sich die freiwillige Bonus-Werkstatt mit 10 weiteren Modulen.
 
 - **Keine Konten, kein Server, keine Datenübertragung.** Der Lernfortschritt liegt
   ausschließlich lokal auf dem Gerät (`localStorage`).
@@ -32,7 +34,7 @@ den Offline-Betrieb als auch den dauerhaften Speicher.
 
    ```
    python ..\Verteilung\make_webclip.py --schule "Name der Schule"
-   node ..\create_materials_v4.js
+   node ..\create_materials_v5.js
    ```
 
    Damit entstehen das Web-Clip-Profil fürs MDM, der QR-Code und alle Dokumente
@@ -40,7 +42,7 @@ den Offline-Betrieb als auch den dauerhaften Speicher.
 
 ## Nach jeder Änderung an der App
 
-In `sw.js` die Zeile `const VERSION = 'v5.0';` hochzählen, zum Beispiel auf `'v5.1'`.
+In `sw.js` die Zeile `const VERSION = 'v5.1';` hochzählen, zum Beispiel auf `'v5.2'`.
 
 Ohne das behalten die iPads durch den Offline-Speicher dauerhaft die alte Fassung.
 Nach dem Hochladen genügt zweimaliges Öffnen der App auf dem Gerät.
